@@ -1,7 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
+import os from "node:os";
 
-const CONFIG_PATH = path.resolve("data", "ai-config.json");
+const CONFIG_PATH = process.env.VERCEL
+  ? path.join(os.tmpdir(), "hookkilat-data", "ai-config.json")
+  : path.resolve("data", "ai-config.json");
 const AI_TIMEOUT_MS = 35000;
 
 const GOAL_LABELS = {

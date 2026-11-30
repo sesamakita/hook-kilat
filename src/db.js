@@ -1,8 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
+import os from "node:os";
 import crypto from "node:crypto";
 
-const DATA_DIR = path.resolve("data");
+const DATA_DIR = process.env.VERCEL
+  ? path.join(os.tmpdir(), "hookkilat-data")
+  : path.resolve("data");
 const DB_PATH = path.join(DATA_DIR, "db.json");
 
 function ensureDb() {

@@ -274,6 +274,10 @@ app.post("/api/payments/simulate-paid", (req, res) => {
   });
 });
 
-app.listen(PORT, () => {
-  console.log(`HookKilat MVP berjalan di http://localhost:${PORT} (mode: ${PAYMENT_MODE})`);
-});
+if (!process.env.VERCEL) {
+  app.listen(PORT, () => {
+    console.log(`HookKilat berjalan di http://localhost:${PORT} (mode: ${PAYMENT_MODE})`);
+  });
+}
+
+export default app;
