@@ -24,7 +24,16 @@ export function createOrderId() {
   return `HKORD-${Date.now()}-${rand}`;
 }
 
+export function generateUniqueCode(basePrice, pendingAmounts = new Set()) {
+  for (let attempt = 0; attempt < 30; attempt++) {
+    const code = Math.floor(101 + Math.random() * 799); // 101..899
+    if (!pendingAmounts.has(basePrice + code)) {
+      return code;
+    }
+  }
+  return Math.floor(101 + Math.random() * 799);
+}
+
 export function buildSandboxQrisPayload({ orderId, amount }) {
-  // Format simulasi QRIS string untuk dirender sebagai QR code di frontend
   return `00020101021226580016ID.CO.HOOKKILAT.WWW01189360099900000000010215${orderId}520459995303360540${amount}5802ID5912HOOKKILAT ID6007JAKARTA6304ABCD`;
 }

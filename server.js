@@ -2,9 +2,13 @@ import express from "express";
 import path from "node:path";
 import {
   findUserByToken,
+  findUserByContact,
   deductUserCredit,
   createTransaction,
   getTransactionByOrderId,
+  getPendingTotalAmounts,
+  findPendingTransactionByAmount,
+  listRecentOrders,
   markTransactionPaid,
   canUseTrial,
   recordTrialUsage,
@@ -15,7 +19,7 @@ import {
   saveAiConfig,
   testAiConnection,
 } from "./src/generator.js";
-import { PACKAGES, createOrderId, buildSandboxQrisPayload } from "./src/payments.js";
+import { PACKAGES, createOrderId, generateUniqueCode, buildSandboxQrisPayload } from "./src/payments.js";
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
@@ -94,6 +98,26 @@ app.get("/api/credits/check", (req, res) => {
     credits: user.credits,
     tier: user.tier,
   });
+});
+
+app.get("/api/credits/recover", (req, res) => {
+  const contact = String(req.query.contact || "").trim();
+  if (contact.length < 4) {
+    return res.status(400).json({ error: "Masukkan Email atau Nomor WhatsApp yang valid." });
+  }
+  const user = findUserByContact(contact);
+  if (!user) {
+    return res.status(404).json({ error: "Belum ada Kode Akses untuk Email/WhatsApp tersebut." });
+  }
+  return res.json({
+    token: user.token,
+    credits: user.credits,
+    tier: user.tier,
+  });
+});
+
+app.get("/api/admin/orders", requireAdminPin, (_req, res) => {
+  return res.json({ ok: true, orders: listRecentOrders(30) });
 });
 
 app.post("/api/generate", async (req, res) => {
@@ -181,13 +205,18 @@ app.post("/api/payments/create", (req, res) => {
   }
 
   const orderId = createOrderId();
-  const qrisPayload = buildSandboxQrisPayload({ orderId, amount: pkg.price });
+  const pendingAmounts = getPendingTotalAmounts();
+  const uniqueCode = generateUniqueCode(pkg.price, pendingAmounts);
+  const totalAmount = pkg.price + uniqueCode;
+  const qrisPayload = buildSandboxQrisPayload({ orderId, amount: totalAmount });
 
   const tx = createTransaction({
     orderId,
     contact,
     packageId: pkg.id,
-    amount: pkg.price,
+    baseAmount: pkg.price,
+    uniqueCode,
+    totalAmount,
     credits: pkg.credits,
     tier: pkg.tier,
     qrisPayload,
@@ -198,9 +227,13 @@ app.post("/api/payments/create", (req, res) => {
     paymentMode: PAYMENT_MODE,
     transaction: {
       orderId: tx.orderId,
-      amount: tx.amount,
+      baseAmount: tx.baseAmount,
+      uniqueCode: tx.uniqueCode,
+      totalAmount: tx.totalAmount,
+      amount: tx.totalAmount,
       credits: tx.credits,
       status: tx.status,
+      qrisImageUrl: "/qris_dnapps.jpeg",
       qrisPayload: tx.qrisPayload,
     },
   });
@@ -214,30 +247,34 @@ app.get("/api/payments/status/:orderId", (req, res) => {
   return res.json({
     orderId: tx.orderId,
     status: tx.status,
-    amount: tx.amount,
+    amount: tx.totalAmount || tx.amount,
+    uniqueCode: tx.uniqueCode || 0,
     credits: tx.credits,
     tokenIssued: tx.tokenIssued,
     paidAt: tx.paidAt,
   });
 });
 
-// Webhook endpoint siap pakai untuk integrasi payment gateway (Midtrans/Xendit/Tripay/Duitku)
+// Webhook endpoint siap pakai untuk payment gateway atau Android QRIS Listener (cocokkan orderId atau nominal unik)
 app.post("/api/payments/webhook", (req, res) => {
   const secretHeader = req.headers["x-webhook-secret"];
   if (PAYMENT_MODE === "production" && secretHeader !== WEBHOOK_SECRET) {
     return res.status(401).json({ error: "Invalid webhook signature." });
   }
 
-  const { orderId, status } = req.body || {};
-  if (!orderId) {
-    return res.status(400).json({ error: "orderId wajib diisi." });
+  const { orderId, totalAmount, amount, status } = req.body || {};
+  const matchedOrderId =
+    orderId || findPendingTransactionByAmount(totalAmount || amount)?.orderId;
+
+  if (!matchedOrderId) {
+    return res.status(400).json({ error: "orderId atau nominal unik PENDING tidak ditemukan." });
   }
 
   if (String(status).toUpperCase() !== "PAID") {
     return res.json({ ok: true, ignored: true });
   }
 
-  const result = markTransactionPaid(orderId);
+  const result = markTransactionPaid(matchedOrderId);
   if (!result) {
     return res.status(404).json({ error: "Transaksi tidak ditemukan." });
   }
@@ -245,6 +282,7 @@ app.post("/api/payments/webhook", (req, res) => {
   return res.json({
     ok: true,
     alreadyPaid: result.alreadyPaid,
+    orderId: matchedOrderId,
     token: result.user?.token,
     credits: result.user?.credits,
   });

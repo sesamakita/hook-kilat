@@ -49,6 +49,13 @@ export function findUserByToken(token) {
   return db.users.find((u) => u.token === normalized) || null;
 }
 
+export function findUserByContact(contact) {
+  const norm = normalizeContact(contact);
+  if (!norm) return null;
+  const db = readDb();
+  return db.users.find((u) => u.contact === norm) || null;
+}
+
 export function upsertUserByContact(contact, addCredits, tier = "receh") {
   const db = readDb();
   const norm = normalizeContact(contact);
@@ -91,15 +98,38 @@ export function deductUserCredit(token) {
   return user;
 }
 
-export function createTransaction({ orderId, contact, packageId, amount, credits, tier, qrisPayload }) {
+export function getPendingTotalAmounts() {
+  const db = readDb();
+  return new Set(
+    db.transactions
+      .filter((t) => t.status === "PENDING")
+      .map((t) => Number(t.totalAmount || t.amount || 0))
+  );
+}
+
+export function createTransaction({
+  orderId,
+  contact,
+  packageId,
+  baseAmount,
+  uniqueCode,
+  totalAmount,
+  credits,
+  tier,
+  qrisPayload,
+}) {
   const db = readDb();
   const now = new Date().toISOString();
+  const finalAmount = Number(totalAmount || baseAmount || 0);
   const tx = {
     id: crypto.randomUUID(),
     orderId,
     contact: normalizeContact(contact),
     packageId,
-    amount,
+    baseAmount: Number(baseAmount || finalAmount),
+    uniqueCode: Number(uniqueCode || 0),
+    totalAmount: finalAmount,
+    amount: finalAmount,
     credits,
     tier,
     status: "PENDING",
@@ -116,6 +146,20 @@ export function createTransaction({ orderId, contact, packageId, amount, credits
 export function getTransactionByOrderId(orderId) {
   const db = readDb();
   return db.transactions.find((t) => t.orderId === orderId) || null;
+}
+
+export function findPendingTransactionByAmount(totalAmount) {
+  const num = Number(totalAmount);
+  if (!num) return null;
+  const db = readDb();
+  return [...db.transactions]
+    .reverse()
+    .find((t) => t.status === "PENDING" && Number(t.totalAmount || t.amount) === num) || null;
+}
+
+export function listRecentOrders(limit = 30) {
+  const db = readDb();
+  return [...db.transactions].slice(-limit).reverse();
 }
 
 export function markTransactionPaid(orderId) {
