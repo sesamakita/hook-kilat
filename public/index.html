@@ -88,6 +88,12 @@
           <button type="button" data-value="edukasi" class="goal-btn soft-chip text-sm font-semibold py-3 px-3.5 rounded-2xl text-left">
             Edukasi / Tips
           </button>
+          <button type="button" data-value="quote" class="goal-btn soft-chip text-sm font-semibold py-3 px-3.5 rounded-2xl text-left">
+            Quote / Motivasi
+          </button>
+          <button type="button" data-value="tema" class="goal-btn soft-chip text-sm font-semibold py-3 px-3.5 rounded-2xl text-left">
+            Opini / Tema
+          </button>
           <button type="button" data-value="hard-selling" class="goal-btn soft-chip text-sm font-semibold py-3 px-3.5 rounded-2xl text-left flex items-center justify-between gap-1">
             <span>Hard-Selling</span>
             <span class="pro-pill text-[10px] px-2 py-0.5 rounded-full bg-amber-200 text-amber-950 font-extrabold">PRO</span>
@@ -106,15 +112,18 @@
       <!-- 2. Niche -->
       <section class="soft-card p-5 space-y-3">
         <label class="block text-xs font-bold uppercase tracking-wider text-slate-500">2. Niche Konten</label>
-        <div class="grid grid-cols-3 gap-2.5" id="nicheGroup">
-          <button type="button" data-value="affiliate" class="niche-btn soft-chip chip-active text-sm font-semibold py-3 px-2 rounded-2xl text-center">
+        <div class="grid grid-cols-2 gap-2.5" id="nicheGroup">
+          <button type="button" data-value="affiliate" class="niche-btn soft-chip chip-active text-sm font-semibold py-3 px-3 rounded-2xl text-center">
             Affiliate
           </button>
-          <button type="button" data-value="umkm" class="niche-btn soft-chip text-sm font-semibold py-3 px-2 rounded-2xl text-center">
+          <button type="button" data-value="umkm" class="niche-btn soft-chip text-sm font-semibold py-3 px-3 rounded-2xl text-center">
             UMKM
           </button>
-          <button type="button" data-value="personal" class="niche-btn soft-chip text-sm font-semibold py-3 px-2 rounded-2xl text-center">
+          <button type="button" data-value="personal" class="niche-btn soft-chip text-sm font-semibold py-3 px-3 rounded-2xl text-center">
             Kreator
+          </button>
+          <button type="button" data-value="umum" class="niche-btn soft-chip text-sm font-semibold py-3 px-3 rounded-2xl text-center">
+            Umum / Quote
           </button>
         </div>
       </section>
@@ -122,22 +131,22 @@
       <!-- 3. Topik / Produk -->
       <section class="soft-card p-5 space-y-3">
         <div class="flex items-center justify-between">
-          <label for="topicInput" class="text-xs font-bold uppercase tracking-wider text-slate-500">3. Topik atau Nama Produk</label>
+          <label for="topicInput" class="text-xs font-bold uppercase tracking-wider text-slate-500">3. Topik, Tema, Quote, atau Produk</label>
           <span id="topicCount" class="text-xs text-slate-400 font-medium">0/300</span>
         </div>
         <div class="relative">
-          <textarea id="topicInput" rows="3" maxlength="300" placeholder="Contoh: Kopi gula aren botol 250ml untuk kerja lembur" class="w-full rounded-2xl bg-[#F4F6FB] p-3.5 pr-10 text-[15px] leading-relaxed text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+          <textarea id="topicInput" rows="3" maxlength="300" placeholder="Contoh: Quote sabar menghadapi proses, atau Kopi gula aren 250ml" class="w-full rounded-2xl bg-[#F4F6FB] p-3.5 pr-10 text-[15px] leading-relaxed text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
           <button id="btnClearTopic" type="button" class="hidden absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-white text-slate-500 hover:bg-slate-200 text-sm font-bold shadow-sm flex items-center justify-center" title="Hapus teks">&times;</button>
         </div>
         <div class="flex flex-wrap gap-2">
           <button type="button" class="example-chip text-xs font-medium px-3 py-1.5 rounded-full bg-[#EEF2F7] text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 transition">
+            Quote sabar menghadapi proses
+          </button>
+          <button type="button" class="example-chip text-xs font-medium px-3 py-1.5 rounded-full bg-[#EEF2F7] text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 transition">
+            Pentingnya istirahat dari medsos
+          </button>
+          <button type="button" class="example-chip text-xs font-medium px-3 py-1.5 rounded-full bg-[#EEF2F7] text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 transition">
             Kopi gula aren 250ml
-          </button>
-          <button type="button" class="example-chip text-xs font-medium px-3 py-1.5 rounded-full bg-[#EEF2F7] text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 transition">
-            Serum niacinamide kulit kusam
-          </button>
-          <button type="button" class="example-chip text-xs font-medium px-3 py-1.5 rounded-full bg-[#EEF2F7] text-slate-700 hover:bg-indigo-50 hover:text-indigo-700 transition">
-            Cara atur gaji UMR
           </button>
         </div>
       </section>

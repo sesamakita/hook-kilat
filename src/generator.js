@@ -10,6 +10,8 @@ const AI_TIMEOUT_MS = 35000;
 const GOAL_LABELS = {
   edukasi: "Edukasi / Tips Singkat",
   jualan: "Jualan / Affiliate (Keranjang Kuning)",
+  quote: "Quote / Motivasi / Refleksi",
+  tema: "Penyampaian Tema / Opini / Cerita",
   "hard-selling": "Hard-Selling Konversi Tinggi",
   storytelling: "Storytelling Emosional / Relatable",
 };
@@ -24,6 +26,7 @@ const NICHE_LABELS = {
   affiliate: "Affiliate TikTok / Shopee Video",
   umkm: "UMKM Kuliner & Produk Harian",
   personal: "Personal Branding & Kreator Edukasi",
+  umum: "Konten Umum, Quote, & Tema Bebas",
 };
 
 function readSavedConfig() {
@@ -106,20 +109,21 @@ function buildPrompt({ goal, niche, topic, tone }) {
   const goalText = GOAL_LABELS[goal] || goal;
   const nicheText = NICHE_LABELS[niche] || niche;
   const toneText = TONE_LABELS[tone] || tone;
+  const isNonSelling = goal === "quote" || goal === "tema" || goal === "edukasi";
 
   return `Kamu adalah copywriter dan scriptwriter video pendek (TikTok, Instagram Reels, Shopee Video) spesialis pasar Indonesia.
 
 Buat paket konten siap rekam dan siap posting berdasarkan detail berikut:
 - Tujuan Konten: ${goalText}
 - Niche: ${nicheText}
-- Topik / Nama Produk: ${topic}
+- Topik / Tema / Produk: ${topic}
 - Gaya Bahasa: ${toneText}
 
 Aturan Wajib:
-1. Gunakan Bahasa Indonesia lisan yang natural, mengalir seperti kreator TikTok/Shopee asli (JANGAN kaku seperti terjemahan atau artikel).
+1. Gunakan Bahasa Indonesia lisan yang natural, mengalir seperti kreator Indonesia asli (JANGAN kaku seperti terjemahan atau artikel).
 2. DILARANG KERAS memakai kata klise AI seperti: "di era digital ini", "jangan lewatkan", "penasaran? simak sampai habis", "solusi terbaik untuk Anda", "tunggu apa lagi", "yuk buruan".
-3. Buat tepat 3 opsi hook dengan sudut pandang berbeda (misal: Stop Scroll/Penasaran, Masalah Relatable, Bukti/Hasil Cepat). Setiap "spokenHook" maksimal 18 kata agar pas diucapkan dalam 3 detik pertama, lengkap dengan "visualCue" (arahan adegan kamera).
-4. Script video berdurasi 15-30 detik dengan struktur: estimatedDuration, hook, problemOrProof, solutionOrProduct, cta (spesifik: cek keranjang kuning/link bio untuk jualan, atau save/komen untuk edukasi).
+3. Buat tepat 3 opsi hook dengan sudut pandang berbeda (misal: Stop Scroll/Penasaran, Relatable, Refleksi/Bukti). Setiap "spokenHook" maksimal 18 kata agar pas diucapkan/ditulis di 3 detik pertama, lengkap dengan "visualCue" (arahan adegan kamera/B-roll).
+4. Script video berdurasi 15-30 detik dengan struktur: estimatedDuration, hook, problemOrProof, solutionOrProduct, cta (${isNonSelling ? "Fokus pada pesan/quote/tema tanpa memaksakan jualan; CTA arahkan ke save, share, tag teman, atau komentar" : "CTA arahkan ke keranjang kuning/link bio untuk jualan"}).
 5. Sertakan caption pendek yang memancing interaksi dan tepat 5 hashtag relevan pasar Indonesia.
 
 Kembalikan HANYA JSON valid (tanpa teks tambahan) dengan struktur persis:
@@ -207,54 +211,90 @@ function parseProviderError(status, errText, label) {
 function buildLocalFallback({ goal, niche, topic, tone }) {
   const cleanTopic = topic.trim();
   const isJualan = goal === "jualan" || goal === "hard-selling";
+  const isQuote = goal === "quote";
+  const isTema = goal === "tema";
   const isTegas = tone === "tegas";
 
-  const hooks = [
-    {
-      angle: "Pola Penasaran / Stop Scroll",
-      visualCue: `Close-up ${cleanTopic} sambil digoyang pelan di depan kamera, pencahayaan terang.`,
-      spokenHook: isTegas
-        ? `Stop scroll! Kalau masih sering salah pilih soal ${cleanTopic}, tonton 20 detik ini.`
-        : `Jujur baru ngeh, ternyata ${cleanTopic} tuh ngaruh banget kalau tahu trik ini...`,
-    },
-    {
-      angle: "Masalah Sehari-hari (Relatable)",
-      visualCue: "Ekspresi kaget/capek melihat masalah umum, lalu langsung cut ke produk/solusi.",
-      spokenHook: isJualan
-        ? `Capek nggak sih keluar duit buat ${cleanTopic} tapi hasilnya gitu-gitu aja?`
-        : `Banyak yang ngira ${cleanTopic} itu ribet, padahal kuncinya cuma satu ini.`,
-    },
-    {
-      angle: "Bukti & Hasil Cepat",
-      visualCue: "Tampilkan hasil before-after atau demo langsung dalam 2 detik pertama.",
-      spokenHook: `Ini alasan kenapa ${cleanTopic} lagi banyak dicari minggu ini—lihat bedanya.`,
-    },
-  ];
+  const hooks = isQuote
+    ? [
+        {
+          angle: "Refleksi Singkat",
+          visualCue: "B-roll suasana tenang (kopi pagi / jalan sore / langit senja) dengan teks besar di tengah layar.",
+          spokenHook: `Pelan-pelan nggak apa-apa. Soal ${cleanTopic}, yang penting kamu nggak berhenti.`,
+        },
+        {
+          angle: "Pengingat Diri (Relatable)",
+          visualCue: "Video POV menatap jendela atau menulis di buku catatan, musik instrumental pelan.",
+          spokenHook: `Kadang kita lupa soal ${cleanTopic}, padahal justru itu yang bikin hati lebih tenang.`,
+        },
+        {
+          angle: "Kalimat Penampar Halus",
+          visualCue: "Close-up wajah tenang lalu muncul teks quote baris demi baris.",
+          spokenHook: isTegas
+            ? `Ingat ini baik-baik soal ${cleanTopic}: jangan korbankan damai pikiranmu.`
+            : `Buat kamu yang lagi mikirin ${cleanTopic}, semoga kalimat ini nemenin hari kamu.`,
+        },
+      ]
+    : [
+        {
+          angle: "Pola Penasaran / Stop Scroll",
+          visualCue: isTema
+            ? `Bicara langsung ke kamera dengan ekspresi serius namun hangat membahas ${cleanTopic}.`
+            : `Close-up ${cleanTopic} sambil digoyang pelan di depan kamera, pencahayaan terang.`,
+          spokenHook: isTegas
+            ? `Stop scroll! Kalau masih sering salah paham soal ${cleanTopic}, tonton 20 detik ini.`
+            : `Jujur baru ngeh, ternyata ${cleanTopic} tuh ngaruh banget kalau kita lihat dari sisi ini...`,
+        },
+        {
+          angle: "Masalah Sehari-hari (Relatable)",
+          visualCue: "Ekspresi kaget/capek melihat situasi umum, lalu langsung cut ke inti pembahasan.",
+          spokenHook: isJualan
+            ? `Capek nggak sih keluar duit buat ${cleanTopic} tapi hasilnya gitu-gitu aja?`
+            : `Banyak yang ngira ${cleanTopic} itu sepele, padahal dampaknya kerasa setiap hari.`,
+        },
+        {
+          angle: isTema ? "Sudut Pandang Baru" : "Bukti & Hasil Cepat",
+          visualCue: isTema
+            ? "Tampilkan teks poin utama di layar sambil B-roll aktivitas harian."
+            : "Tampilkan hasil before-after atau demo langsung dalam 2 detik pertama.",
+          spokenHook: isTema
+            ? `Ini alasan kenapa topik ${cleanTopic} layak banget kita bahas hari ini.`
+            : `Ini alasan kenapa ${cleanTopic} lagi banyak dicari minggu ini—lihat bedanya.`,
+        },
+      ];
 
   const script = {
     estimatedDuration: "20-25 detik",
     hook: hooks[0].spokenHook,
     problemOrProof: isJualan
       ? `Biasanya orang ragu coba ${cleanTopic} karena takut zonk atau ribet. Padahal setelah dipakai rutin, kerasa banget bedanya dari hari pertama.`
-      : `Kebanyakan orang langsung skip detail kecil di ${cleanTopic}, padahal justru bagian itu yang bikin hasilnya maksimal.`,
+      : isQuote
+        ? `Sering kali kita terlalu keras sama diri sendiri saat melewati fase ${cleanTopic}, sampai lupa menghargai langkah kecil yang sudah ditempuh.`
+        : `Kebanyakan orang langsung skip detail kecil di ${cleanTopic}, padahal justru bagian itu yang paling menentukan hasilnya.`,
     solutionOrProduct: isJualan
       ? `Kelebihan ${cleanTopic} ini ada di kualitasnya yang konsisten, praktis dipakai harian, dan harganya masih ramah di kantong.`
-      : `Cukup terapkan langkah simpel ini secara konsisten saat membahas ${cleanTopic}, hasilnya jauh lebih rapi dan terukur.`,
+      : isQuote
+        ? `Nggak harus langsung sempurna hari ini. Cukup ambil satu napas, fokus ke hal yang bisa kamu kendalikan soal ${cleanTopic}.`
+        : `Cukup ubah cara pandang kita terhadap ${cleanTopic} mulai dari hal paling sederhana yang bisa dilakukan hari ini.`,
     cta:
       niche === "affiliate" || isJualan
         ? "Mumpung stok & promonya masih aman, langsung cek keranjang kuning atau klik link di bio sekarang."
-        : "Save video ini biar nggak lupa, dan tulis di kolom komentar kalau mau dibahas lanjut!",
+        : isQuote
+          ? "Save video ini buat pengingat nanti, atau kirim ke teman yang lagi butuh dengar ini."
+          : "Save video ini biar nggak lupa, dan tulis pendapatmu di kolom komentar!",
   };
 
   const caption = isJualan
     ? `Nggak perlu bingung lagi soal ${cleanTopic}. Praktis, kepake banget buat harian, dan worth it dicoba sekarang. Cek detailnya di keranjang kuning ya!`
-    : `Trik simpel seputar ${cleanTopic} yang sering kelewat. Simpan dulu biar gampang dicoba nanti!`;
+    : isQuote
+      ? `Sedikit pengingat hari ini soal ${cleanTopic}. Simpan kalau relate ya.`
+      : `Obrolan singkat seputar ${cleanTopic} yang sering kelewat. Menurutmu gimana?`;
 
   const hashtags = [
     "#kontenkreator",
-    "#tipskonten",
-    niche === "affiliate" ? "#racuntiktok" : "#umkmindonesia",
-    isJualan ? "#rekomendasiproduk" : "#belajarbareng",
+    isQuote ? "#quotesindonesia" : "#tipskonten",
+    niche === "affiliate" ? "#racuntiktok" : niche === "umum" ? "#refleksiharian" : "#umkmindonesia",
+    isJualan ? "#rekomendasiproduk" : "#ceritahariini",
     "#fypindonesia",
   ];
 
