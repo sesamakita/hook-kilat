@@ -1,0 +1,9 @@
+{
+  "name": "HookKilat — AI Hook & Script Kreator",
+  "short_name": "HookKilat",
+  "description": "Bikin hook 3 detik pertama, script video 15-30 detik, dan caption jualan dalam 10 detik.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0f172a"
+}

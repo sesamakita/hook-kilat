@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <title>HookKilat — Bikin Hook & Script FYP dalam 10 Detik</title>
+  <meta name="description" content="Bikin 3 opsi hook 3 detik pertama, kerangka script video 15-30 detik, dan caption siap posting untuk TikTok, Reels & Shopee Video." />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="HookKilat — Bikin Hook & Script FYP dalam 10 Detik" />
+  <meta property="og:description" content="Solusi anti buntu ide buat kreator & seller medsos. Mulai Rp5.000 dapat 10 paket konten siap rekam." />
+  <link rel="manifest" href="/manifest.json" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: Inter, system-ui, -apple-system, sans-serif; }
+    .chip-active { background-color: #0f172a; color: #ffffff; border-color: #0f172a; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen">
+  <div class="max-w-md mx-auto min-h-screen bg-white shadow-sm border-x border-slate-100 flex flex-col">
+    <!-- Header -->
+    <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-100 px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center font-bold text-sm">HK</div>
+        <div>
+          <h1 class="font-bold text-base leading-tight">HookKilat</h1>
+          <p class="text-[11px] text-slate-500">AI Copy &amp; Script Kreator</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="btnAiModal" class="hidden text-xs px-2 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50" title="Pengaturan AI Server (Admin)">
+          AI
+        </button>
+        <button id="btnTokenModal" class="text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50">
+          Kode Akses
+        </button>
+        <button id="btnTopupHeader" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-amber-100 text-amber-900 hover:bg-amber-200">
+          <span id="creditBadge">Trial: 1</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Form -->
+    <main class="p-4 pb-28 space-y-5 flex-1">
+      <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl p-4">
+        <p class="text-xs uppercase tracking-wider text-amber-300 font-semibold">Khusus TikTok, Reels &amp; Shopee Video</p>
+        <h2 class="text-lg font-bold mt-1 leading-snug">Bikin Konten FYP &amp; Jualan Laris dalam 10 Detik</h2>
+        <p class="text-xs text-slate-300 mt-1">Tanpa bingung mikir kata pembuka. Mulai Rp5.000 dapat 10 paket konten siap rekam.</p>
+      </div>
+
+      <!-- 1. Tujuan Konten -->
+      <section class="space-y-2">
+        <label class="text-xs font-semibold uppercase tracking-wide text-slate-500">1. Tujuan Konten</label>
+        <div class="grid grid-cols-2 gap-2" id="goalGroup">
+          <button type="button" data-value="jualan" class="goal-btn chip-active text-xs font-medium py-2.5 px-3 rounded-xl border border-slate-200 text-left">
+            Jualan / Affiliate
+          </button>
+          <button type="button" data-value="edukasi" class="goal-btn text-xs font-medium py-2.5 px-3 rounded-xl border border-slate-200 text-left">
+            Edukasi / Tips
+          </button>
+          <button type="button" data-value="hard-selling" class="goal-btn text-xs font-medium py-2.5 px-3 rounded-xl border border-slate-200 text-left flex items-center justify-between">
+            <span>Hard-Selling</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold">PRO</span>
+          </button>
+          <button type="button" data-value="storytelling" class="goal-btn text-xs font-medium py-2.5 px-3 rounded-xl border border-slate-200 text-left flex items-center justify-between">
+            <span>Storytelling</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold">PRO</span>
+          </button>
+        </div>
+        <div id="proHint" class="hidden rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-[11px] text-amber-900 flex items-center justify-between gap-2">
+          <span>Mode <strong>PRO</strong> aktif di Paket Hemat Rp10.000.</span>
+          <button id="btnProHintTopup" type="button" class="font-bold underline shrink-0">Lihat Paket</button>
+        </div>
+      </section>
+
+      <!-- 2. Niche -->
+      <section class="space-y-2">
+        <label class="text-xs font-semibold uppercase tracking-wide text-slate-500">2. Niche Konten</label>
+        <div class="grid grid-cols-3 gap-2" id="nicheGroup">
+          <button type="button" data-value="affiliate" class="niche-btn chip-active text-xs font-medium py-2 px-2 rounded-xl border border-slate-200 text-center">
+            Affiliate
+          </button>
+          <button type="button" data-value="umkm" class="niche-btn text-xs font-medium py-2 px-2 rounded-xl border border-slate-200 text-center">
+            UMKM
+          </button>
+          <button type="button" data-value="personal" class="niche-btn text-xs font-medium py-2 px-2 rounded-xl border border-slate-200 text-center">
+            Kreator
+          </button>
+        </div>
+      </section>
+
+      <!-- 3. Topik / Produk -->
+      <section class="space-y-2">
+        <div class="flex items-center justify-between">
+          <label for="topicInput" class="text-xs font-semibold uppercase tracking-wide text-slate-500">3. Topik atau Nama Produk</label>
+          <span id="topicCount" class="text-[11px] text-slate-400">0/300</span>
+        </div>
+        <div class="relative">
+          <textarea id="topicInput" rows="2" maxlength="300" placeholder="Contoh: Kopi gula aren botol 250ml untuk kerja lembur" class="w-full rounded-xl border border-slate-200 p-3 pr-8 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"></textarea>
+          <button id="btnClearTopic" type="button" class="hidden absolute top-2 right-2 w-6 h-6 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 text-xs font-bold flex items-center justify-center" title="Hapus teks">&times;</button>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" class="example-chip text-[11px] px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200">
+            Kopi gula aren 250ml
+          </button>
+          <button type="button" class="example-chip text-[11px] px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200">
+            Serum niacinamide kulit kusam
+          </button>
+          <button type="button" class="example-chip text-[11px] px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200">
+            Cara atur gaji UMR
+          </button>
+        </div>
+      </section>
+
+      <!-- 4. Gaya Bahasa -->
+      <section class="space-y-2">
+        <label class="text-xs font-semibold uppercase tracking-wide text-slate-500">4. Gaya Bahasa</label>
+        <div class="grid grid-cols-3 gap-2" id="toneGroup">
+          <button type="button" data-value="gaul" class="tone-btn chip-active text-xs font-medium py-2 px-2 rounded-xl border border-slate-200 text-center">
+            Santai &amp; Gaul
+          </button>
+          <button type="button" data-value="tegas" class="tone-btn text-xs font-medium py-2 px-2 rounded-xl border border-slate-200 text-center">
+            Tegas
+          </button>
+          <button type="button" data-value="ramah" class="tone-btn text-xs font-medium py-2 px-2 rounded-xl border border-slate-200 text-center">
+            Ramah
+          </button>
+        </div>
+      </section>
+
+      <!-- Error Banner -->
+      <div id="errorBox" class="hidden rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs p-3"></div>
+
+      <!-- Loading Skeleton -->
+      <section id="loadingSkeleton" class="hidden space-y-3 pt-2 border-t border-slate-100 animate-pulse">
+        <div class="h-4 w-36 bg-slate-200 rounded"></div>
+        <div class="rounded-2xl border border-slate-100 p-3.5 space-y-2">
+          <div class="h-3 w-28 bg-slate-200 rounded"></div>
+          <div class="h-3 w-full bg-slate-100 rounded"></div>
+          <div class="h-3 w-5/6 bg-slate-200 rounded"></div>
+        </div>
+        <div class="rounded-2xl border border-slate-100 p-3.5 space-y-2 bg-slate-50">
+          <div class="h-3 w-32 bg-slate-200 rounded"></div>
+          <div class="h-3 w-full bg-slate-200 rounded"></div>
+          <div class="h-3 w-4/5 bg-slate-200 rounded"></div>
+        </div>
+      </section>
+
+      <!-- Output Container -->
+      <section id="resultSection" class="hidden space-y-4 pt-2 border-t border-slate-100">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <h3 class="font-bold text-sm text-slate-900">Hasil Paket Konten</h3>
+            <span id="sourceTag" class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-medium">Siap Rekam</span>
+          </div>
+          <button type="button" id="btnCopyAll" class="text-xs font-semibold text-white bg-slate-900 px-2.5 py-1 rounded-lg hover:bg-slate-800">
+            Salin Semua
+          </button>
+        </div>
+
+        <!-- Hooks -->
+        <div class="space-y-2" id="hooksContainer"></div>
+
+        <!-- Script -->
+        <div class="rounded-2xl border border-slate-200 p-3.5 space-y-2 bg-slate-50">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-800">Kerangka Script (<span id="scriptDuration">20-25 detik</span>)</span>
+            <button type="button" id="btnCopyScript" class="text-xs font-semibold text-slate-700 px-2 py-1 rounded bg-white border border-slate-200">Salin</button>
+          </div>
+          <div id="scriptContent" class="text-xs text-slate-700 space-y-1.5 leading-relaxed"></div>
+        </div>
+
+        <!-- Caption -->
+        <div class="rounded-2xl border border-slate-200 p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-800">Caption + 5 Hashtag</span>
+            <button type="button" id="btnCopyCaption" class="text-xs font-semibold text-slate-700 px-2 py-1 rounded bg-slate-50 border border-slate-200">Salin</button>
+          </div>
+          <p id="captionContent" class="text-xs text-slate-700 leading-relaxed whitespace-pre-line"></p>
+        </div>
+
+        <button id="btnResetTopic" type="button" class="w-full py-2.5 rounded-xl border border-slate-200 text-slate-700 font-semibold text-xs hover:bg-slate-50">
+          Coba Topik Lain
+        </button>
+      </section>
+
+      <!-- Riwayat Terakhir -->
+      <section id="historySection" class="hidden pt-2 border-t border-slate-100 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-bold uppercase tracking-wide text-slate-500">Riwayat Terakhir</h3>
+          <button id="btnClearHistory" type="button" class="text-[11px] text-slate-400 hover:text-slate-700">Hapus</button>
+        </div>
+        <div id="historyList" class="space-y-2"></div>
+      </section>
+    </main>
+
+    <!-- Sticky Bottom CTA Bar -->
+    <div class="sticky bottom-0 z-20 bg-white/95 backdrop-blur border-t border-slate-100 px-4 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))]">
+      <button id="btnGenerate" type="button" class="w-full py-3.5 rounded-xl bg-slate-900 text-white font-semibold text-sm hover:bg-slate-800 active:scale-[0.99] transition shadow-sm">
+        GENERATE KONTEN (1 Kredit)
+      </button>
+    </div>
+  </div>
+
+  <!-- Floating Toast -->
+  <div id="toastBox" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-semibold shadow-lg pointer-events-none"></div>
+
+  <!-- Modal Top Up QRIS -->
+  <div id="topupModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base">Tambah Kredit Instan</h3>
+        <button id="closeTopup" class="text-slate-400 hover:text-slate-700 text-lg font-bold px-2">&times;</button>
+      </div>
+
+      <div id="topupStep1" class="space-y-3">
+        <p class="text-xs text-slate-500">Pilih paket uang receh, bayar pakai QRIS, langsung dapat Kode Akses tanpa ribet.</p>
+        <div class="space-y-2">
+          <label class="flex items-center justify-between p-3 rounded-xl border-2 border-slate-900 bg-slate-50 cursor-pointer">
+            <div class="flex items-center gap-2.5">
+              <input type="radio" name="pkg" value="receh_5k" checked class="accent-slate-900" />
+              <div>
+                <p class="text-sm font-bold">Rp5.000 &rarr; 10 Kredit</p>
+                <p class="text-[11px] text-slate-500">Rp500 per paket konten lengkap</p>
+              </div>
+            </div>
+          </label>
+          <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200 cursor-pointer">
+            <div class="flex items-center gap-2.5">
+              <input type="radio" name="pkg" value="hemat_10k" class="accent-slate-900" />
+              <div>
+                <p class="text-sm font-bold">Rp10.000 &rarr; 25 Kredit + PRO</p>
+                <p class="text-[11px] text-slate-500">Buka mode Hard-Selling &amp; Storytelling</p>
+              </div>
+            </div>
+          </label>
+        </div>
+
+        <div class="space-y-1">
+          <label class="text-xs font-semibold text-slate-600">Email atau Nomor WhatsApp</label>
+          <input id="contactInput" type="text" placeholder="Contoh: 08123456789 atau nama@email.com" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900" />
+        </div>
+
+        <button id="btnCreateQris" type="button" class="w-full py-3 rounded-xl bg-slate-900 text-white font-semibold text-sm">
+          Bayar Instan via QRIS
+        </button>
+      </div>
+
+      <div id="topupStep2" class="hidden space-y-3 text-center">
+        <p class="text-xs font-semibold text-slate-600">Scan QRIS di bawah ini (<span id="qrisAmountLabel">Rp5.000</span>)</p>
+        <div class="flex justify-center">
+          <img id="qrisImage" alt="QRIS Pembayaran" class="w-48 h-48 rounded-xl border border-slate-200 p-2 bg-white" />
+        </div>
+        <p class="text-[11px] text-slate-400">Order ID: <span id="qrisOrderId"></span></p>
+        <button id="btnSimulatePaid" type="button" class="w-full py-3 rounded-xl bg-emerald-600 text-white font-semibold text-sm hover:bg-emerald-700">
+          Simulasi Bayar Lunas (Mode Sandbox)
+        </button>
+      </div>
+
+      <div id="topupStep3" class="hidden space-y-3 text-center">
+        <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto text-xl font-bold">&#10003;</div>
+        <h4 class="font-bold text-base">Pembayaran Berhasil!</h4>
+        <p class="text-xs text-slate-600">Simpan Kode Akses Anda untuk dipakai kapan saja:</p>
+        <div class="p-3 rounded-xl bg-slate-100 font-mono text-lg font-bold tracking-wider" id="issuedTokenBox">HK-XXXXXX</div>
+        <button id="btnUseIssuedToken" type="button" class="w-full py-3 rounded-xl bg-slate-900 text-white font-semibold text-sm">
+          Pakai Kode &amp; Lanjut Generate
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Pengaturan AI Server -->
+  <div id="aiModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base">Pengaturan AI Server</h3>
+        <button id="closeAiModal" class="text-slate-400 hover:text-slate-700 text-lg font-bold px-2">&times;</button>
+      </div>
+      <p class="text-xs text-slate-500">Pilih mesin AI yang dipakai server: Google Gemini atau AI lain (OpenAI, OpenRouter, Groq, DeepSeek, dll).</p>
+
+      <div class="space-y-1">
+        <label class="text-xs font-semibold text-slate-600">Provider AI</label>
+        <select id="aiProviderSelect" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm bg-white">
+          <option value="gemini">Google Gemini API</option>
+          <option value="openai-compatible">AI Lain (Base URL + API Key)</option>
+          <option value="local">Template Lokal (Tanpa API Key)</option>
+        </select>
+      </div>
+
+      <div id="geminiFields" class="space-y-2.5">
+        <div class="space-y-1">
+          <label class="text-xs font-semibold text-slate-600">Gemini API Key</label>
+          <input id="geminiKeyInput" type="password" placeholder="AIzaSy..." class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-mono" />
+          <p id="geminiKeyHint" class="text-[11px] text-slate-400"></p>
+        </div>
+        <div class="space-y-1">
+          <label class="text-xs font-semibold text-slate-600">Model Gemini</label>
+          <input id="geminiModelInput" type="text" placeholder="gemini-2.5-flash" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-mono" />
+        </div>
+      </div>
+
+      <div id="customAiFields" class="hidden space-y-2.5">
+        <div class="space-y-1">
+          <label class="text-xs font-semibold text-slate-600">Base URL (OpenAI-Compatible)</label>
+          <input id="aiBaseUrlInput" type="text" placeholder="https://api.openai.com/v1" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-mono" />
+        </div>
+        <div class="space-y-1">
+          <label class="text-xs font-semibold text-slate-600">API Key</label>
+          <input id="aiApiKeyInput" type="password" placeholder="sk-..." class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-mono" />
+          <p id="aiKeyHint" class="text-[11px] text-slate-400"></p>
+        </div>
+        <div class="space-y-1">
+          <label class="text-xs font-semibold text-slate-600">Nama Model</label>
+          <input id="aiModelInput" type="text" placeholder="gpt-4o-mini" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-mono" />
+        </div>
+      </div>
+
+      <div id="adminPinWrap" class="hidden space-y-1">
+        <label class="text-xs font-semibold text-slate-600">PIN Admin Server</label>
+        <input id="aiAdminPinInput" type="password" placeholder="Masukkan ADMIN_PIN" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-mono" />
+      </div>
+
+      <div id="aiTestStatus" class="hidden rounded-xl px-3 py-2 text-xs"></div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button id="btnTestAiConfig" type="button" class="py-3 rounded-xl border border-slate-300 text-slate-800 font-semibold text-xs hover:bg-slate-50">
+          Tes Koneksi AI
+        </button>
+        <button id="btnSaveAiConfig" type="button" class="py-3 rounded-xl bg-slate-900 text-white font-semibold text-xs hover:bg-slate-800">
+          Simpan Pengaturan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Kode Akses -->
+  <div id="tokenModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base">Masukkan Kode Akses</h3>
+        <button id="closeTokenModal" class="text-slate-400 hover:text-slate-700 text-lg font-bold px-2">&times;</button>
+      </div>
+      <p class="text-xs text-slate-500">Sudah pernah top up? Masukkan kode akses Anda (misal <code class="bg-slate-100 px-1 rounded">HK-A1B2C3</code>).</p>
+      <input id="manualTokenInput" type="text" placeholder="HK-XXXXXX" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm uppercase font-mono" />
+      <button id="btnVerifyToken" type="button" class="w-full py-2.5 rounded-xl bg-slate-900 text-white font-semibold text-sm">
+        Cek &amp; Aktifkan Kode
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      goal: "jualan",
+      niche: "affiliate",
+      tone: "gaul",
+      token: localStorage.getItem("hk_token") || "",
+      trialLeft: localStorage.getItem("hk_trial_used") ? 0 : 1,
+      credits: 0,
+      tier: "free",
+      currentOrderId: "",
+      lastScriptText: "",
+      lastCaptionText: "",
+      lastAllText: "",
+      pollTimer: null,
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function setupChipGroup(selector, key, onChange) {
+      document.querySelectorAll(selector).forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(selector).forEach((b) => b.classList.remove("chip-active"));
+          btn.classList.add("chip-active");
+          state[key] = btn.dataset.value;
+          if (onChange) onChange(state[key]);
+        });
+      });
+    }
+
+    function updateProHint() {
+      const isProGoal = state.goal === "hard-selling" || state.goal === "storytelling";
+      const hasPro = state.tier === "hemat";
+      $("proHint").classList.toggle("hidden", !(isProGoal && !hasPro));
+    }
+
+    function syncTopicControls() {
+      const len = $("topicInput").value.length;
+      $("topicCount").textContent = `${len}/300`;
+      $("btnClearTopic").classList.toggle("hidden", len === 0);
+    }
+
+    setupChipGroup(".goal-btn", "goal", updateProHint);
+    setupChipGroup(".niche-btn", "niche");
+    setupChipGroup(".tone-btn", "tone");
+
+    $("btnProHintTopup").addEventListener("click", () => openTopupModal());
+    $("topicInput").addEventListener("input", syncTopicControls);
+    $("btnClearTopic").addEventListener("click", () => {
+      $("topicInput").value = "";
+      syncTopicControls();
+      $("topicInput").focus();
+    });
+
+    document.querySelectorAll(".example-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        $("topicInput").value = chip.textContent.trim();
+        syncTopicControls();
+      });
+    });
+
+    function showError(msg) {
+      const box = $("errorBox");
+      if (!msg) {
+        box.classList.add("hidden");
+        box.textContent = "";
+        return;
+      }
+      box.textContent = msg;
+      box.classList.remove("hidden");
+    }
+
+    function updateBadge() {
+      if (state.token) {
+        $("creditBadge").textContent = `Kredit: ${state.credits}`;
+      } else if (state.trialLeft > 0) {
+        $("creditBadge").textContent = "Trial: 1";
+      } else {
+        $("creditBadge").textContent = "Top Up";
+      }
+      updateProHint();
+    }
+
+    async function refreshTokenBalance() {
+      if (!state.token) {
+        updateBadge();
+        return;
+      }
+      try {
+        const res = await fetch(`/api/credits/check?token=${encodeURIComponent(state.token)}`);
+        if (!res.ok) {
+          localStorage.removeItem("hk_token");
+          state.token = "";
+          state.credits = 0;
+          updateBadge();
+          return;
+        }
+        const data = await res.json();
+        state.credits = data.credits;
+        state.tier = data.tier;
+        updateBadge();
+      } catch {
+        updateBadge();
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = $("toastBox");
+      box.textContent = msg;
+      box.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add("hidden"), 1800);
+    }
+
+    function fallbackCopy(text, btnEl) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      flashCopied(btnEl);
+    }
+
+    function copyText(text, btnEl) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => flashCopied(btnEl))
+          .catch(() => fallbackCopy(text, btnEl));
+      } else {
+        fallbackCopy(text, btnEl);
+      }
+    }
+
+    function flashCopied(btnEl) {
+      const orig = btnEl.textContent;
+      btnEl.textContent = "Tersalin!";
+      showToast("Berhasil disalin ke clipboard");
+      setTimeout(() => { btnEl.textContent = orig; }, 1400);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function renderResult(data) {
+      const hooksContainer = $("hooksContainer");
+      hooksContainer.innerHTML = "";
+
+      (data.hooks || []).forEach((h, idx) => {
+        const card = document.createElement("div");
+        card.className = "rounded-2xl border border-slate-200 p-3.5 space-y-1.5";
+        const fullHook = `[Visual] ${h.visualCue}\n[Teks/Suara] ${h.spokenHook}`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-800">Hook #${idx + 1} &middot; ${escapeHtml(h.angle || "Variasi")}</span>
+            <button type="button" class="copy-hook-btn text-xs font-semibold text-slate-700 px-2 py-1 rounded bg-slate-50 border border-slate-200">Salin</button>
+          </div>
+          <p class="text-[11px] text-slate-500"><strong>Visual:</strong> ${escapeHtml(h.visualCue)}</p>
+          <p class="text-xs text-slate-900 font-medium">"${escapeHtml(h.spokenHook)}"</p>
+        `;
+        card.querySelector(".copy-hook-btn").addEventListener("click", (e) => copyText(fullHook, e.target));
+        hooksContainer.appendChild(card);
+      });
+
+      const s = data.script || {};
+      $("scriptDuration").textContent = s.estimatedDuration || "20-25 detik";
+      $("scriptContent").innerHTML = `
+        <p><strong>1. Hook:</strong> ${escapeHtml(s.hook || "")}</p>
+        <p><strong>2. Masalah/Bukti:</strong> ${escapeHtml(s.problemOrProof || "")}</p>
+        <p><strong>3. Solusi/Produk:</strong> ${escapeHtml(s.solutionOrProduct || "")}</p>
+        <p><strong>4. CTA:</strong> ${escapeHtml(s.cta || "")}</p>
+      `;
+      state.lastScriptText = `Hook: ${s.hook}\nMasalah/Bukti: ${s.problemOrProof}\nSolusi/Produk: ${s.solutionOrProduct}\nCTA: ${s.cta}`;
+
+      const tags = (data.hashtags || []).join(" ");
+      state.lastCaptionText = `${data.caption || ""}\n\n${tags}`.trim();
+      $("captionContent").textContent = state.lastCaptionText;
+
+      const hooksText = (data.hooks || [])
+        .map((h, i) => `Hook #${i + 1} (${h.angle || "Variasi"}):\nVisual: ${h.visualCue}\nUcapan: "${h.spokenHook}"`)
+        .join("\n\n");
+      state.lastAllText = `=== 3 OPSI HOOK ===\n${hooksText}\n\n=== SCRIPT (${s.estimatedDuration || "20-25 detik"}) ===\n${state.lastScriptText}\n\n=== CAPTION & HASHTAG ===\n${state.lastCaptionText}`;
+
+      $("sourceTag").textContent =
+        data.source === "gemini-api"
+          ? "Gemini AI"
+          : data.source === "custom-ai"
+            ? "Custom AI"
+            : "Template Kilat";
+      $("resultSection").classList.remove("hidden");
+      $("resultSection").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    $("btnCopyScript").addEventListener("click", (e) => copyText(state.lastScriptText, e.target));
+    $("btnCopyCaption").addEventListener("click", (e) => copyText(state.lastCaptionText, e.target));
+    $("btnCopyAll").addEventListener("click", (e) => copyText(state.lastAllText, e.target));
+    $("btnResetTopic").addEventListener("click", () => {
+      $("topicInput").scrollIntoView({ behavior: "smooth", block: "center" });
+      $("topicInput").focus();
+    });
+
+    $("btnGenerate").addEventListener("click", async () => {
+      showError("");
+      const topic = $("topicInput").value.trim();
+      if (topic.length < 3) {
+        showError("Isi topik atau nama produk minimal 3 karakter.");
+        return;
+      }
+      if (topic.length > 300) {
+        showError("Topik maksimal 300 karakter agar hasil tetap fokus.");
+        return;
+      }
+
+      if (!state.token && state.trialLeft <= 0) {
+        openTopupModal();
+        return;
+      }
+
+      const btn = $("btnGenerate");
+      btn.disabled = true;
+      btn.textContent = "Sedang meracik konten...";
+      $("resultSection").classList.add("hidden");
+      $("loadingSkeleton").classList.remove("hidden");
+      $("loadingSkeleton").scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+      try {
+        const res = await fetch("/api/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            goal: state.goal,
+            niche: state.niche,
+            topic,
+            tone: state.tone,
+            token: state.token || undefined,
+            isTrial: !state.token && state.trialLeft > 0,
+          }),
+        });
+        const json = await res.json();
+
+        if (!res.ok) {
+          showError(json.error || "Terjadi kesalahan.");
+          if (res.status === 402 || res.status === 403) {
+            openTopupModal();
+          }
+          return;
+        }
+
+        if (!state.token) {
+          localStorage.setItem("hk_trial_used", "1");
+          state.trialLeft = 0;
+        } else if (typeof json.remainingCredits === "number") {
+          state.credits = json.remainingCredits;
+        }
+
+        updateBadge();
+        saveToHistory(topic, json.data);
+        renderResult(json.data);
+      } catch {
+        showError("Koneksi gagal. Pastikan server berjalan.");
+      } finally {
+        $("loadingSkeleton").classList.add("hidden");
+        btn.disabled = false;
+        btn.textContent = "GENERATE KONTEN (1 Kredit)";
+      }
+    });
+
+    function stopPaymentPolling() {
+      if (state.pollTimer) {
+        clearInterval(state.pollTimer);
+        state.pollTimer = null;
+      }
+    }
+
+    function applyPaidSuccess(token, credits, tier) {
+      stopPaymentPolling();
+      state.token = token;
+      if (typeof credits === "number") state.credits = credits;
+      if (tier) state.tier = tier;
+      localStorage.setItem("hk_token", token);
+      updateBadge();
+      $("issuedTokenBox").textContent = token;
+      $("topupStep2").classList.add("hidden");
+      $("topupStep3").classList.remove("hidden");
+    }
+
+    function startPaymentPolling(orderId) {
+      stopPaymentPolling();
+      state.pollTimer = setInterval(async () => {
+        try {
+          const res = await fetch(`/api/payments/status/${encodeURIComponent(orderId)}`);
+          if (!res.ok) return;
+          const statusData = await res.json();
+          if (statusData.status === "PAID" && statusData.tokenIssued) {
+            const checkRes = await fetch(`/api/credits/check?token=${encodeURIComponent(statusData.tokenIssued)}`);
+            const userData = checkRes.ok ? await checkRes.json() : {};
+            applyPaidSuccess(statusData.tokenIssued, userData.credits ?? statusData.credits, userData.tier);
+          }
+        } catch {}
+      }, 3000);
+    }
+
+    function openTopupModal() {
+      stopPaymentPolling();
+      $("topupStep1").classList.remove("hidden");
+      $("topupStep2").classList.add("hidden");
+      $("topupStep3").classList.add("hidden");
+      $("topupModal").classList.remove("hidden");
+    }
+
+    $("btnTopupHeader").addEventListener("click", openTopupModal);
+    $("closeTopup").addEventListener("click", () => {
+      stopPaymentPolling();
+      $("topupModal").classList.add("hidden");
+    });
+
+    $("btnCreateQris").addEventListener("click", async () => {
+      const contact = $("contactInput").value.trim();
+      const packageId = document.querySelector('input[name="pkg"]:checked').value;
+      if (contact.length < 4) {
+        alert("Masukkan Email atau Nomor WhatsApp terlebih dahulu.");
+        return;
+      }
+
+      const res = await fetch("/api/payments/create", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ contact, packageId }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        alert(json.error || "Gagal membuat QRIS.");
+        return;
+      }
+
+      const tx = json.transaction;
+      state.currentOrderId = tx.orderId;
+      $("qrisAmountLabel").textContent = `Rp${tx.amount.toLocaleString("id-ID")}`;
+      $("qrisOrderId").textContent = tx.orderId;
+      $("qrisImage").src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(tx.qrisPayload)}`;
+
+      $("topupStep1").classList.add("hidden");
+      $("topupStep2").classList.remove("hidden");
+      startPaymentPolling(tx.orderId);
+    });
+
+    $("btnSimulatePaid").addEventListener("click", async () => {
+      const res = await fetch("/api/payments/simulate-paid", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ orderId: state.currentOrderId }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        alert(json.error || "Gagal simulasi pembayaran.");
+        return;
+      }
+
+      applyPaidSuccess(json.token, json.credits, json.tier);
+    });
+
+    $("btnUseIssuedToken").addEventListener("click", () => {
+      $("topupModal").classList.add("hidden");
+      showError("");
+    });
+
+    $("btnTokenModal").addEventListener("click", () => {
+      $("manualTokenInput").value = state.token || "";
+      $("tokenModal").classList.remove("hidden");
+    });
+    $("closeTokenModal").addEventListener("click", () => $("tokenModal").classList.add("hidden"));
+
+    $("btnVerifyToken").addEventListener("click", async () => {
+      const token = $("manualTokenInput").value.trim().toUpperCase();
+      if (!token) return;
+      const res = await fetch(`/api/credits/check?token=${encodeURIComponent(token)}`);
+      const json = await res.json();
+      if (!res.ok) {
+        alert(json.error || "Kode akses tidak ditemukan.");
+        return;
+      }
+      state.token = json.token;
+      state.credits = json.credits;
+      state.tier = json.tier;
+      localStorage.setItem("hk_token", json.token);
+      updateBadge();
+      $("tokenModal").classList.add("hidden");
+      showError("");
+    });
+
+    function toggleAiFields() {
+      const p = $("aiProviderSelect").value;
+      $("geminiFields").classList.toggle("hidden", p !== "gemini");
+      $("customAiFields").classList.toggle("hidden", p !== "openai-compatible");
+    }
+
+    function setAiStatus(msg, isError = false) {
+      const box = $("aiTestStatus");
+      if (!msg) {
+        box.classList.add("hidden");
+        return;
+      }
+      box.textContent = msg;
+      box.className = isError
+        ? "rounded-xl px-3 py-2 text-xs bg-red-50 border border-red-200 text-red-700"
+        : "rounded-xl px-3 py-2 text-xs bg-emerald-50 border border-emerald-200 text-emerald-700";
+      box.classList.remove("hidden");
+    }
+
+    function buildAiPayload() {
+      const body = {
+        provider: $("aiProviderSelect").value,
+        geminiModel: $("geminiModelInput").value.trim(),
+        baseUrl: $("aiBaseUrlInput").value.trim(),
+        model: $("aiModelInput").value.trim(),
+      };
+      if ($("geminiKeyInput").value.trim()) {
+        body.geminiKey = $("geminiKeyInput").value.trim();
+      }
+      if ($("aiApiKeyInput").value.trim()) {
+        body.apiKey = $("aiApiKeyInput").value.trim();
+      }
+      return body;
+    }
+
+    function getAdminHeaders() {
+      const headers = { "Content-Type": "application/json" };
+      const pin = $("aiAdminPinInput").value.trim();
+      if (pin) headers["x-admin-pin"] = pin;
+      return headers;
+    }
+
+    function loadHistory() {
+      try {
+        return JSON.parse(localStorage.getItem("hk_history") || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function renderHistory() {
+      const items = loadHistory();
+      const section = $("historySection");
+      const list = $("historyList");
+      if (!items.length) {
+        section.classList.add("hidden");
+        return;
+      }
+      list.innerHTML = "";
+      items.forEach((item) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "w-full text-left p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 flex items-center justify-between gap-2";
+        btn.innerHTML = `
+          <div class="min-w-0">
+            <p class="text-xs font-semibold text-slate-800 truncate">${escapeHtml(item.topic)}</p>
+            <p class="text-[11px] text-slate-400">${escapeHtml(item.timeLabel)} &middot; ${item.data?.source === "gemini-api" ? "Gemini AI" : item.data?.source === "custom-ai" ? "Custom AI" : "Template"}</p>
+          </div>
+          <span class="text-[11px] font-semibold text-slate-600 shrink-0">Lihat</span>
+        `;
+        btn.addEventListener("click", () => renderResult(item.data));
+        list.appendChild(btn);
+      });
+      section.classList.remove("hidden");
+    }
+
+    function saveToHistory(topic, data) {
+      const items = loadHistory();
+      const timeLabel = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+      const next = [{ topic, timeLabel, data }, ...items].slice(0, 5);
+      localStorage.setItem("hk_history", JSON.stringify(next));
+      renderHistory();
+    }
+
+    $("btnClearHistory").addEventListener("click", () => {
+      localStorage.removeItem("hk_history");
+      renderHistory();
+    });
+
+    $("aiProviderSelect").addEventListener("change", toggleAiFields);
+    $("closeAiModal").addEventListener("click", () => $("aiModal").classList.add("hidden"));
+
+    $("btnAiModal").addEventListener("click", async () => {
+      setAiStatus("");
+      try {
+        const healthRes = await fetch("/api/health");
+        const health = await healthRes.json();
+        $("adminPinWrap").classList.toggle("hidden", !health.adminPinRequired);
+
+        const res = await fetch("/api/config/ai", { headers: getAdminHeaders() });
+        if (res.ok) {
+          const cfg = await res.json();
+          $("aiProviderSelect").value = cfg.provider === "local" ? "local" : (cfg.provider === "openai-compatible" ? "openai-compatible" : "gemini");
+          $("geminiModelInput").value = cfg.geminiModel || "gemini-2.5-flash";
+          $("geminiKeyInput").value = "";
+          $("geminiKeyHint").textContent = cfg.hasGeminiKey ? `Key tersimpan: ${cfg.geminiKeyMasked} (kosongkan jika tidak ingin ubah)` : "Belum ada key tersimpan.";
+          $("aiBaseUrlInput").value = cfg.baseUrl || "";
+          $("aiModelInput").value = cfg.model || "gpt-4o-mini";
+          $("aiApiKeyInput").value = "";
+          $("aiKeyHint").textContent = cfg.hasApiKey ? `Key tersimpan: ${cfg.apiKeyMasked} (kosongkan jika tidak ingin ubah)` : "Belum ada key tersimpan.";
+          toggleAiFields();
+        } else if (res.status === 401) {
+          $("adminPinWrap").classList.remove("hidden");
+          setAiStatus("Server memakai ADMIN_PIN. Isi PIN Admin untuk mengubah pengaturan.", true);
+        }
+      } catch {}
+      $("aiModal").classList.remove("hidden");
+    });
+
+    async function safeJson(res) {
+      const text = await res.text();
+      try {
+        return JSON.parse(text);
+      } catch {
+        return { error: `Respons server bukan JSON (${res.status}). Coba restart server Node.js.` };
+      }
+    }
+
+    $("btnTestAiConfig").addEventListener("click", async () => {
+      const btn = $("btnTestAiConfig");
+      btn.disabled = true;
+      btn.textContent = "Menguji...";
+      setAiStatus("Menghubungi AI server...");
+      try {
+        const res = await fetch("/api/config/ai/test", {
+          method: "POST",
+          headers: getAdminHeaders(),
+          body: JSON.stringify(buildAiPayload()),
+        });
+        const json = await safeJson(res);
+        if (!res.ok) {
+          setAiStatus(json.error || "Tes koneksi gagal.", true);
+        } else {
+          setAiStatus(`${json.message} (${json.model}, ${json.latencyMs}ms)`);
+        }
+      } catch {
+        setAiStatus("Gagal terhubung ke server lokal.", true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Tes Koneksi AI";
+      }
+    });
+
+    $("btnSaveAiConfig").addEventListener("click", async () => {
+      const btn = $("btnSaveAiConfig");
+      btn.disabled = true;
+      btn.textContent = "Menyimpan...";
+      try {
+        const res = await fetch("/api/config/ai", {
+          method: "POST",
+          headers: getAdminHeaders(),
+          body: JSON.stringify(buildAiPayload()),
+        });
+        const json = await safeJson(res);
+        if (!res.ok) {
+          setAiStatus(json.error || "Gagal menyimpan pengaturan AI.", true);
+          return;
+        }
+        setAiStatus("Pengaturan AI server berhasil disimpan!");
+      } catch {
+        setAiStatus("Gagal terhubung ke server lokal.", true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Simpan Pengaturan";
+      }
+    });
+
+    // Tampilkan tombol Pengaturan AI hanya untuk admin (?admin=1)
+    if (new URLSearchParams(window.location.search).get("admin") === "1") {
+      $("btnAiModal").classList.remove("hidden");
+    }
+
+    renderHistory();
+    refreshTokenBalance();
+  </script>
+</body>
+</html>

@@ -1,0 +1,429 @@
+import fs from "node:fs";
+import path from "node:path";
+
+const CONFIG_PATH = path.resolve("data", "ai-config.json");
+const AI_TIMEOUT_MS = 35000;
+
+const GOAL_LABELS = {
+  edukasi: "Edukasi / Tips Singkat",
+  jualan: "Jualan / Affiliate (Keranjang Kuning)",
+  "hard-selling": "Hard-Selling Konversi Tinggi",
+  storytelling: "Storytelling Emosional / Relatable",
+};
+
+const TONE_LABELS = {
+  gaul: "Santai, Gaul, & Dekat dengan Audiens",
+  tegas: "Tegas, Cepat, & To-the-point",
+  ramah: "Ramah, Hangat, & Meyakinkan",
+};
+
+const NICHE_LABELS = {
+  affiliate: "Affiliate TikTok / Shopee Video",
+  umkm: "UMKM Kuliner & Produk Harian",
+  personal: "Personal Branding & Kreator Edukasi",
+};
+
+function readSavedConfig() {
+  try {
+    if (!fs.existsSync(CONFIG_PATH)) return {};
+    return JSON.parse(fs.readFileSync(CONFIG_PATH, "utf8"));
+  } catch {
+    return {};
+  }
+}
+
+export function saveAiConfig(newConfig) {
+  const dir = path.dirname(CONFIG_PATH);
+  if (!fs.existsSync(dir)) {
+    fs.mkdirSync(dir, { recursive: true });
+  }
+  const current = readSavedConfig();
+  const merged = {
+    provider: newConfig.provider || current.provider || "auto",
+    geminiKey: newConfig.geminiKey !== undefined ? String(newConfig.geminiKey).trim() : (current.geminiKey || ""),
+    geminiModel: newConfig.geminiModel !== undefined ? String(newConfig.geminiModel).trim() : (current.geminiModel || ""),
+    baseUrl: newConfig.baseUrl !== undefined ? String(newConfig.baseUrl).trim() : (current.baseUrl || ""),
+    apiKey: newConfig.apiKey !== undefined ? String(newConfig.apiKey).trim() : (current.apiKey || ""),
+    model: newConfig.model !== undefined ? String(newConfig.model).trim() : (current.model || ""),
+    updatedAt: new Date().toISOString(),
+  };
+  fs.writeFileSync(CONFIG_PATH, JSON.stringify(merged, null, 2), "utf8");
+  return getPublicAiConfig();
+}
+
+export function getEffectiveAiConfig(override = {}) {
+  const saved = readSavedConfig();
+  const geminiKey = (override.geminiKey !== undefined && override.geminiKey !== "")
+    ? String(override.geminiKey).trim()
+    : (saved.geminiKey || process.env.GEMINI_API_KEY || "");
+  const geminiModel = (override.geminiModel !== undefined && override.geminiModel !== "")
+    ? String(override.geminiModel).trim()
+    : (saved.geminiModel || process.env.GEMINI_MODEL || "gemini-2.5-flash");
+  const baseUrl = (override.baseUrl !== undefined && override.baseUrl !== "")
+    ? String(override.baseUrl).trim()
+    : (saved.baseUrl || process.env.AI_BASE_URL || "");
+  const apiKey = (override.apiKey !== undefined && override.apiKey !== "")
+    ? String(override.apiKey).trim()
+    : (saved.apiKey || process.env.AI_API_KEY || "");
+  const model = (override.model !== undefined && override.model !== "")
+    ? String(override.model).trim()
+    : (saved.model || process.env.AI_MODEL || "gpt-4o-mini");
+
+  let provider = override.provider || saved.provider || "auto";
+  if (provider === "auto") {
+    if (baseUrl && apiKey) provider = "openai-compatible";
+    else if (geminiKey) provider = "gemini";
+    else provider = "local";
+  }
+
+  return { provider, geminiKey, geminiModel, baseUrl, apiKey, model };
+}
+
+function maskSecret(val) {
+  if (!val) return "";
+  if (val.length <= 8) return "****";
+  return `${val.slice(0, 4)}...${val.slice(-4)}`;
+}
+
+export function getPublicAiConfig() {
+  const cfg = getEffectiveAiConfig();
+  return {
+    provider: cfg.provider,
+    geminiModel: cfg.geminiModel,
+    hasGeminiKey: Boolean(cfg.geminiKey),
+    geminiKeyMasked: maskSecret(cfg.geminiKey),
+    baseUrl: cfg.baseUrl,
+    model: cfg.model,
+    hasApiKey: Boolean(cfg.apiKey),
+    apiKeyMasked: maskSecret(cfg.apiKey),
+  };
+}
+
+function buildPrompt({ goal, niche, topic, tone }) {
+  const goalText = GOAL_LABELS[goal] || goal;
+  const nicheText = NICHE_LABELS[niche] || niche;
+  const toneText = TONE_LABELS[tone] || tone;
+
+  return `Kamu adalah copywriter dan scriptwriter video pendek (TikTok, Instagram Reels, Shopee Video) spesialis pasar Indonesia.
+
+Buat paket konten siap rekam dan siap posting berdasarkan detail berikut:
+- Tujuan Konten: ${goalText}
+- Niche: ${nicheText}
+- Topik / Nama Produk: ${topic}
+- Gaya Bahasa: ${toneText}
+
+Aturan Wajib:
+1. Gunakan Bahasa Indonesia lisan yang natural, mengalir seperti kreator TikTok/Shopee asli (JANGAN kaku seperti terjemahan atau artikel).
+2. DILARANG KERAS memakai kata klise AI seperti: "di era digital ini", "jangan lewatkan", "penasaran? simak sampai habis", "solusi terbaik untuk Anda", "tunggu apa lagi", "yuk buruan".
+3. Buat tepat 3 opsi hook dengan sudut pandang berbeda (misal: Stop Scroll/Penasaran, Masalah Relatable, Bukti/Hasil Cepat). Setiap "spokenHook" maksimal 18 kata agar pas diucapkan dalam 3 detik pertama, lengkap dengan "visualCue" (arahan adegan kamera).
+4. Script video berdurasi 15-30 detik dengan struktur: estimatedDuration, hook, problemOrProof, solutionOrProduct, cta (spesifik: cek keranjang kuning/link bio untuk jualan, atau save/komen untuk edukasi).
+5. Sertakan caption pendek yang memancing interaksi dan tepat 5 hashtag relevan pasar Indonesia.
+
+Kembalikan HANYA JSON valid (tanpa teks tambahan) dengan struktur persis:
+{
+  "hooks": [
+    { "angle": "string", "visualCue": "string", "spokenHook": "string" }
+  ],
+  "script": {
+    "estimatedDuration": "string",
+    "hook": "string",
+    "problemOrProof": "string",
+    "solutionOrProduct": "string",
+    "cta": "string"
+  },
+  "caption": "string",
+  "hashtags": ["#tag1", "#tag2", "#tag3", "#tag4", "#tag5"]
+}`;
+}
+
+function extractJson(rawText) {
+  const trimmed = String(rawText || "").trim();
+  const fenced = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  const candidate = fenced ? fenced[1].trim() : trimmed;
+
+  try {
+    return JSON.parse(candidate);
+  } catch {
+    const firstBrace = candidate.indexOf("{");
+    const lastBrace = candidate.lastIndexOf("}");
+    if (firstBrace !== -1 && lastBrace > firstBrace) {
+      return JSON.parse(candidate.slice(firstBrace, lastBrace + 1));
+    }
+    throw new Error("Output AI tidak berformat JSON yang valid.");
+  }
+}
+
+function normalizeAiResult(data, source) {
+  const hooks = Array.isArray(data?.hooks) && data.hooks.length > 0
+    ? data.hooks.slice(0, 3).map((h, i) => ({
+        angle: String(h?.angle || `Opsi Hook ${i + 1}`),
+        visualCue: String(h?.visualCue || "Tampilkan produk/subjek utama secara close-up."),
+        spokenHook: String(h?.spokenHook || ""),
+      }))
+    : null;
+
+  if (!hooks || !hooks[0].spokenHook) {
+    throw new Error("Output AI tidak memuat daftar hook yang lengkap.");
+  }
+
+  const s = data?.script || {};
+  const script = {
+    estimatedDuration: String(s.estimatedDuration || "20-25 detik"),
+    hook: String(s.hook || hooks[0].spokenHook),
+    problemOrProof: String(s.problemOrProof || ""),
+    solutionOrProduct: String(s.solutionOrProduct || ""),
+    cta: String(s.cta || "Cek keranjang kuning atau link di bio sekarang!"),
+  };
+
+  const hashtags = Array.isArray(data?.hashtags)
+    ? data.hashtags.slice(0, 5).map((t) => {
+        const clean = String(t || "").trim();
+        return clean.startsWith("#") ? clean : `#${clean}`;
+      }).filter(Boolean)
+    : ["#fypindonesia", "#kontenkreator", "#tipskonten"];
+
+  return {
+    source,
+    hooks,
+    script,
+    caption: String(data?.caption || ""),
+    hashtags,
+  };
+}
+
+function parseProviderError(status, errText, label) {
+  try {
+    const parsed = JSON.parse(errText);
+    const msg = parsed?.error?.message || parsed?.message || errText;
+    return `${label} (${status}): ${String(msg).slice(0, 220)}`;
+  } catch {
+    return `${label} (${status}): ${String(errText || "Unknown error").slice(0, 220)}`;
+  }
+}
+
+function buildLocalFallback({ goal, niche, topic, tone }) {
+  const cleanTopic = topic.trim();
+  const isJualan = goal === "jualan" || goal === "hard-selling";
+  const isTegas = tone === "tegas";
+
+  const hooks = [
+    {
+      angle: "Pola Penasaran / Stop Scroll",
+      visualCue: `Close-up ${cleanTopic} sambil digoyang pelan di depan kamera, pencahayaan terang.`,
+      spokenHook: isTegas
+        ? `Stop scroll! Kalau masih sering salah pilih soal ${cleanTopic}, tonton 20 detik ini.`
+        : `Jujur baru ngeh, ternyata ${cleanTopic} tuh ngaruh banget kalau tahu trik ini...`,
+    },
+    {
+      angle: "Masalah Sehari-hari (Relatable)",
+      visualCue: "Ekspresi kaget/capek melihat masalah umum, lalu langsung cut ke produk/solusi.",
+      spokenHook: isJualan
+        ? `Capek nggak sih keluar duit buat ${cleanTopic} tapi hasilnya gitu-gitu aja?`
+        : `Banyak yang ngira ${cleanTopic} itu ribet, padahal kuncinya cuma satu ini.`,
+    },
+    {
+      angle: "Bukti & Hasil Cepat",
+      visualCue: "Tampilkan hasil before-after atau demo langsung dalam 2 detik pertama.",
+      spokenHook: `Ini alasan kenapa ${cleanTopic} lagi banyak dicari minggu ini—lihat bedanya.`,
+    },
+  ];
+
+  const script = {
+    estimatedDuration: "20-25 detik",
+    hook: hooks[0].spokenHook,
+    problemOrProof: isJualan
+      ? `Biasanya orang ragu coba ${cleanTopic} karena takut zonk atau ribet. Padahal setelah dipakai rutin, kerasa banget bedanya dari hari pertama.`
+      : `Kebanyakan orang langsung skip detail kecil di ${cleanTopic}, padahal justru bagian itu yang bikin hasilnya maksimal.`,
+    solutionOrProduct: isJualan
+      ? `Kelebihan ${cleanTopic} ini ada di kualitasnya yang konsisten, praktis dipakai harian, dan harganya masih ramah di kantong.`
+      : `Cukup terapkan langkah simpel ini secara konsisten saat membahas ${cleanTopic}, hasilnya jauh lebih rapi dan terukur.`,
+    cta:
+      niche === "affiliate" || isJualan
+        ? "Mumpung stok & promonya masih aman, langsung cek keranjang kuning atau klik link di bio sekarang."
+        : "Save video ini biar nggak lupa, dan tulis di kolom komentar kalau mau dibahas lanjut!",
+  };
+
+  const caption = isJualan
+    ? `Nggak perlu bingung lagi soal ${cleanTopic}. Praktis, kepake banget buat harian, dan worth it dicoba sekarang. Cek detailnya di keranjang kuning ya!`
+    : `Trik simpel seputar ${cleanTopic} yang sering kelewat. Simpan dulu biar gampang dicoba nanti!`;
+
+  const hashtags = [
+    "#kontenkreator",
+    "#tipskonten",
+    niche === "affiliate" ? "#racuntiktok" : "#umkmindonesia",
+    isJualan ? "#rekomendasiproduk" : "#belajarbareng",
+    "#fypindonesia",
+  ];
+
+  return {
+    source: "local-template",
+    hooks,
+    script,
+    caption,
+    hashtags,
+  };
+}
+
+async function callGemini(cfg, prompt) {
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+    cfg.geminiModel || "gemini-2.5-flash"
+  )}:generateContent?key=${encodeURIComponent(cfg.geminiKey)}`;
+
+  const response = await fetch(endpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    signal: AbortSignal.timeout(AI_TIMEOUT_MS),
+    body: JSON.stringify({
+      contents: [{ role: "user", parts: [{ text: prompt }] }],
+      generationConfig: {
+        temperature: 0.85,
+        responseMimeType: "application/json",
+      },
+    }),
+  });
+
+  if (!response.ok) {
+    const errText = await response.text();
+    throw new Error(parseProviderError(response.status, errText, "Gemini API"));
+  }
+
+  const payload = await response.json();
+  const rawText = payload?.candidates?.[0]?.content?.parts?.[0]?.text;
+  if (!rawText) throw new Error("Respons Gemini kosong.");
+  return normalizeAiResult(extractJson(rawText), "gemini-api");
+}
+
+async function callOpenAiCompatible(cfg, prompt) {
+  const cleanBase = cfg.baseUrl.replace(/\/+$/, "");
+  const endpoint = cleanBase.endsWith("/chat/completions")
+    ? cleanBase
+    : `${cleanBase}/chat/completions`;
+
+  const response = await fetch(endpoint, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${cfg.apiKey}`,
+    },
+    signal: AbortSignal.timeout(AI_TIMEOUT_MS),
+    body: JSON.stringify({
+      model: cfg.model || "gpt-4o-mini",
+      temperature: 0.85,
+      messages: [
+        { role: "system", content: "Kamu adalah AI copywriter Indonesia. Selalu balas dengan JSON valid saja." },
+        { role: "user", content: prompt },
+      ],
+    }),
+  });
+
+  if (!response.ok) {
+    const errText = await response.text();
+    throw new Error(parseProviderError(response.status, errText, "Custom AI API"));
+  }
+
+  const payload = await response.json();
+  const rawText = payload?.choices?.[0]?.message?.content;
+  if (!rawText) throw new Error("Respons AI kosong.");
+  return normalizeAiResult(extractJson(rawText), "custom-ai");
+}
+
+export async function testAiConnection(override = {}) {
+  const cfg = getEffectiveAiConfig(override);
+  const start = Date.now();
+
+  if (cfg.provider === "local") {
+    return {
+      ok: true,
+      provider: "local",
+      model: "local-template",
+      latencyMs: Date.now() - start,
+      message: "Mode Template Lokal aktif (tanpa API eksternal).",
+    };
+  }
+
+  if (cfg.provider === "gemini") {
+    if (!cfg.geminiKey) {
+      throw new Error("Gemini API Key belum diisi.");
+    }
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+      cfg.geminiModel || "gemini-2.5-flash"
+    )}:generateContent?key=${encodeURIComponent(cfg.geminiKey)}`;
+
+    const res = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      signal: AbortSignal.timeout(15000),
+      body: JSON.stringify({
+        contents: [{ role: "user", parts: [{ text: "Balas hanya dengan kata: OK" }] }],
+        generationConfig: { maxOutputTokens: 16 },
+      }),
+    });
+    if (!res.ok) {
+      const errText = await res.text();
+      throw new Error(parseProviderError(res.status, errText, "Gemini API"));
+    }
+    return {
+      ok: true,
+      provider: "gemini",
+      model: cfg.geminiModel || "gemini-2.5-flash",
+      latencyMs: Date.now() - start,
+      message: "Koneksi Google Gemini berhasil!",
+    };
+  }
+
+  if (cfg.provider === "openai-compatible") {
+    if (!cfg.baseUrl || !cfg.apiKey) {
+      throw new Error("Base URL dan API Key wajib diisi untuk mode AI Lain.");
+    }
+    const cleanBase = cfg.baseUrl.replace(/\/+$/, "");
+    const endpoint = cleanBase.endsWith("/chat/completions")
+      ? cleanBase
+      : `${cleanBase}/chat/completions`;
+
+    const res = await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${cfg.apiKey}`,
+      },
+      signal: AbortSignal.timeout(15000),
+      body: JSON.stringify({
+        model: cfg.model || "gpt-4o-mini",
+        max_tokens: 16,
+        messages: [{ role: "user", content: "Balas hanya dengan kata: OK" }],
+      }),
+    });
+    if (!res.ok) {
+      const errText = await res.text();
+      throw new Error(parseProviderError(res.status, errText, "Custom AI API"));
+    }
+    return {
+      ok: true,
+      provider: "openai-compatible",
+      model: cfg.model || "gpt-4o-mini",
+      latencyMs: Date.now() - start,
+      message: "Koneksi Custom AI berhasil!",
+    };
+  }
+
+  throw new Error("Provider AI tidak dikenali.");
+}
+
+export async function generateContentPackage(input) {
+  const cfg = getEffectiveAiConfig();
+  const prompt = buildPrompt(input);
+
+  if (cfg.provider === "openai-compatible") {
+    if (!cfg.baseUrl || !cfg.apiKey) {
+      throw new Error("Konfigurasi Custom AI belum lengkap (Base URL / API Key kosong).");
+    }
+    return callOpenAiCompatible(cfg, prompt);
+  }
+  if (cfg.provider === "gemini") {
+    if (!cfg.geminiKey) {
+      throw new Error("Gemini API Key belum diisi.");
+    }
+    return callGemini(cfg, prompt);
+  }
+  return buildLocalFallback(input);
+}
