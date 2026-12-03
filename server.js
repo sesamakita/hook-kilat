@@ -26,6 +26,7 @@ const PORT = Number(process.env.PORT || 3000);
 const PAYMENT_MODE = process.env.PAYMENT_MODE || "sandbox";
 const WEBHOOK_SECRET = process.env.WEBHOOK_SECRET || "hookkilat-sandbox-secret";
 const ADMIN_PIN = process.env.ADMIN_PIN || "";
+const ADMIN_WA = process.env.ADMIN_WA || "";
 const MAX_TRIALS_PER_IP = Number(process.env.MAX_TRIALS_PER_IP || 2);
 
 app.set("trust proxy", true);
@@ -49,6 +50,7 @@ app.get("/api/health", (_req, res) => {
     paymentMode: PAYMENT_MODE,
     aiProvider: ai.provider,
     adminPinRequired: Boolean(ADMIN_PIN),
+    adminWa: ADMIN_WA,
   });
 });
 
@@ -122,7 +124,7 @@ app.get("/api/admin/orders", requireAdminPin, (_req, res) => {
 
 app.post("/api/generate", async (req, res) => {
   try {
-    const { goal, niche, topic, tone, token, isTrial } = req.body || {};
+    const { goal, niche, platform, topic, audienceOrPromo, tone, token, isTrial } = req.body || {};
 
     const cleanTopic = String(topic || "").trim();
     if (cleanTopic.length < 3) {
@@ -131,6 +133,7 @@ app.post("/api/generate", async (req, res) => {
     if (cleanTopic.length > 300) {
       return res.status(400).json({ error: "Topik maksimal 300 karakter agar hasil tetap fokus." });
     }
+    const cleanExtra = String(audienceOrPromo || "").trim().slice(0, 100);
 
     const proGoals = new Set(["hard-selling", "storytelling"]);
     let user = null;
@@ -168,7 +171,9 @@ app.post("/api/generate", async (req, res) => {
     const result = await generateContentPackage({
       goal: goal || "jualan",
       niche: niche || "affiliate",
+      platform: platform || "tiktok",
       topic: cleanTopic,
+      audienceOrPromo: cleanExtra,
       tone: tone || "gaul",
     });
 

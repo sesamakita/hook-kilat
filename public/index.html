@@ -126,6 +126,20 @@
             Umum / Quote
           </button>
         </div>
+        <div class="pt-1 space-y-2">
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500">Platform Target</label>
+          <div class="grid grid-cols-3 gap-2" id="platformGroup">
+            <button type="button" data-value="tiktok" class="platform-btn soft-chip chip-active text-xs font-bold py-2.5 px-2 rounded-xl text-center">
+              TikTok
+            </button>
+            <button type="button" data-value="shopee" class="platform-btn soft-chip text-xs font-bold py-2.5 px-2 rounded-xl text-center">
+              Shopee Video
+            </button>
+            <button type="button" data-value="reels" class="platform-btn soft-chip text-xs font-bold py-2.5 px-2 rounded-xl text-center">
+              IG Reels
+            </button>
+          </div>
+        </div>
       </section>
 
       <!-- 3. Topik / Produk -->
@@ -149,6 +163,7 @@
             Kopi gula aren 250ml
           </button>
         </div>
+        <input id="extraInput" type="text" maxlength="100" placeholder="Target / Promo (opsional): mis. anak kos, diskon 50%" class="w-full rounded-xl bg-[#F4F6FB] px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
       </section>
 
       <!-- 4. Gaya Bahasa -->
@@ -187,14 +202,19 @@
 
       <!-- Output Container -->
       <section id="resultSection" class="hidden space-y-4 pt-2">
-        <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
           <div class="flex items-center gap-2">
             <h3 class="font-extrabold text-base text-slate-900">Hasil Paket Konten</h3>
             <span id="sourceTag" class="text-[11px] px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold">Siap Rekam</span>
           </div>
-          <button type="button" id="btnCopyAll" class="text-xs font-bold text-white bg-indigo-600 px-3.5 py-2 rounded-xl hover:bg-indigo-700 shadow-sm">
-            Salin Semua
-          </button>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="btnShareWa" class="text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-2 rounded-xl hover:bg-emerald-100">
+              Kirim WA
+            </button>
+            <button type="button" id="btnCopyAll" class="text-xs font-bold text-white bg-indigo-600 px-3.5 py-2 rounded-xl hover:bg-indigo-700 shadow-sm">
+              Salin Semua
+            </button>
+          </div>
         </div>
 
         <!-- Hooks -->
@@ -202,9 +222,12 @@
 
         <!-- Script -->
         <div class="soft-card p-5 space-y-3">
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between gap-2">
             <span class="text-sm font-bold text-slate-900">Kerangka Script (<span id="scriptDuration">20-25 detik</span>)</span>
-            <button type="button" id="btnCopyScript" class="text-xs font-bold text-indigo-700 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100">Salin</button>
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="btnOpenTeleprompter" class="text-xs font-bold text-slate-700 px-3 py-1.5 rounded-xl bg-amber-200 hover:bg-amber-300">Teleprompter</button>
+              <button type="button" id="btnCopyScript" class="text-xs font-bold text-indigo-700 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100">Salin</button>
+            </div>
           </div>
           <div id="scriptContent" class="text-[15px] text-slate-700 space-y-2.5 leading-relaxed"></div>
         </div>
@@ -298,6 +321,9 @@
           <img id="qrisImage" src="/qris_dnapps.jpeg" alt="QRIS Dn App Pembayaran" class="w-56 max-h-72 object-contain rounded-2xl shadow-sm bg-white p-1.5" />
         </div>
         <p class="text-[11px] text-slate-400">Order ID: <span id="qrisOrderId"></span></p>
+        <button id="btnConfirmQrisWa" type="button" class="w-full py-2.5 rounded-2xl bg-slate-100 text-slate-800 font-bold text-xs hover:bg-slate-200">
+          Sudah Transfer? Konfirmasi via WA
+        </button>
         <button id="btnSimulatePaid" type="button" class="w-full py-3 rounded-2xl bg-emerald-600 text-white font-bold text-sm hover:bg-emerald-700">
           Simulasi Bayar Lunas (Mode Sandbox)
         </button>
@@ -379,6 +405,27 @@
     </div>
   </div>
 
+  <!-- Modal Teleprompter -->
+  <div id="teleprompterModal" class="hidden fixed inset-0 z-50 bg-slate-950 text-white flex flex-col">
+    <div class="px-4 py-3.5 flex items-center justify-between border-b border-slate-800">
+      <div>
+        <h3 class="font-extrabold text-sm text-amber-300">Mode Teleprompter</h3>
+        <p class="text-[11px] text-slate-400">Baca sambil rekam di HP Anda</p>
+      </div>
+      <button id="closeTeleprompter" class="text-slate-300 hover:text-white text-xl font-bold px-2">&times;</button>
+    </div>
+    <div id="teleprompterScroll" class="flex-1 overflow-y-auto px-6 py-10 space-y-6 text-2xl font-bold leading-relaxed tracking-wide text-slate-100"></div>
+    <div class="p-4 border-t border-slate-800 bg-slate-900 flex items-center gap-2 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+      <button id="btnTpPlay" type="button" class="flex-1 py-3 rounded-2xl bg-indigo-600 text-white font-bold text-sm">Mulai Scroll</button>
+      <select id="tpSpeed" class="rounded-2xl bg-slate-800 text-white text-xs font-semibold px-3 py-3">
+        <option value="1">Lambat</option>
+        <option value="2" selected>Normal</option>
+        <option value="3">Cepat</option>
+      </select>
+      <button id="btnTpReset" type="button" class="px-4 py-3 rounded-2xl bg-slate-800 text-slate-200 font-bold text-xs">Reset</button>
+    </div>
+  </div>
+
   <!-- Modal Kode Akses -->
   <div id="tokenModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-sm rounded-3xl p-5 space-y-4">
@@ -408,17 +455,21 @@
     const state = {
       goal: "jualan",
       niche: "affiliate",
+      platform: "tiktok",
       tone: "gaul",
       token: localStorage.getItem("hk_token") || "",
       trialLeft: localStorage.getItem("hk_trial_used") ? 0 : 1,
       credits: 0,
       tier: "free",
+      adminWa: "",
       currentOrderId: "",
       currentTotalAmount: 0,
       lastScriptText: "",
+      lastScriptParts: [],
       lastCaptionText: "",
       lastAllText: "",
       pollTimer: null,
+      tpTimer: null,
     };
 
     const $ = (id) => document.getElementById(id);
@@ -448,6 +499,7 @@
 
     setupChipGroup(".goal-btn", "goal", updateProHint);
     setupChipGroup(".niche-btn", "niche");
+    setupChipGroup(".platform-btn", "platform");
     setupChipGroup(".tone-btn", "tone");
 
     $("btnProHintTopup").addEventListener("click", () => openTopupModal());
@@ -587,6 +639,7 @@
         <p><strong>4. CTA:</strong> ${escapeHtml(s.cta || "")}</p>
       `;
       state.lastScriptText = `Hook: ${s.hook}\nMasalah/Bukti: ${s.problemOrProof}\nSolusi/Produk: ${s.solutionOrProduct}\nCTA: ${s.cta}`;
+      state.lastScriptParts = [s.hook, s.problemOrProof, s.solutionOrProduct, s.cta].filter(Boolean);
 
       const tags = (data.hashtags || []).join(" ");
       state.lastCaptionText = `${data.caption || ""}\n\n${tags}`.trim();
@@ -610,6 +663,57 @@
     $("btnCopyScript").addEventListener("click", (e) => copyText(state.lastScriptText, e.target));
     $("btnCopyCaption").addEventListener("click", (e) => copyText(state.lastCaptionText, e.target));
     $("btnCopyAll").addEventListener("click", (e) => copyText(state.lastAllText, e.target));
+    $("btnShareWa").addEventListener("click", () => {
+      if (!state.lastAllText) return;
+      window.open(`https://wa.me/?text=${encodeURIComponent(state.lastAllText)}`, "_blank", "noopener");
+    });
+
+    function stopTeleprompter() {
+      if (state.tpTimer) {
+        clearInterval(state.tpTimer);
+        state.tpTimer = null;
+      }
+      $("btnTpPlay").textContent = "Mulai Scroll";
+    }
+
+    $("btnOpenTeleprompter").addEventListener("click", () => {
+      const container = $("teleprompterScroll");
+      container.innerHTML = "";
+      state.lastScriptParts.forEach((line) => {
+        const p = document.createElement("p");
+        p.textContent = line;
+        container.appendChild(p);
+      });
+      container.scrollTop = 0;
+      stopTeleprompter();
+      $("teleprompterModal").classList.remove("hidden");
+    });
+
+    $("closeTeleprompter").addEventListener("click", () => {
+      stopTeleprompter();
+      $("teleprompterModal").classList.add("hidden");
+    });
+
+    $("btnTpReset").addEventListener("click", () => {
+      stopTeleprompter();
+      $("teleprompterScroll").scrollTop = 0;
+    });
+
+    $("btnTpPlay").addEventListener("click", () => {
+      if (state.tpTimer) {
+        stopTeleprompter();
+        return;
+      }
+      $("btnTpPlay").textContent = "Jeda Scroll";
+      const speed = Number($("tpSpeed").value || 2);
+      state.tpTimer = setInterval(() => {
+        const el = $("teleprompterScroll");
+        el.scrollTop += speed;
+        if (el.scrollTop + el.clientHeight >= el.scrollHeight - 2) {
+          stopTeleprompter();
+        }
+      }, 45);
+    });
     $("btnResetTopic").addEventListener("click", () => {
       $("topicInput").scrollIntoView({ behavior: "smooth", block: "center" });
       $("topicInput").focus();
@@ -646,7 +750,9 @@
           body: JSON.stringify({
             goal: state.goal,
             niche: state.niche,
+            platform: state.platform,
             topic,
+            audienceOrPromo: $("extraInput").value.trim(),
             tone: state.tone,
             token: state.token || undefined,
             isTrial: !state.token && state.trialLeft > 0,
@@ -765,6 +871,14 @@
 
     $("btnCopyNominal").addEventListener("click", (e) => {
       copyText(String(state.currentTotalAmount || ""), e.target);
+    });
+
+    $("btnConfirmQrisWa").addEventListener("click", () => {
+      const contact = $("contactInput").value.trim();
+      const nom = `Rp${Number(state.currentTotalAmount || 0).toLocaleString("id-ID")}`;
+      const msg = `Halo Admin HookKilat, saya sudah transfer QRIS sebesar ${nom} untuk Order ID ${state.currentOrderId} (${contact}). Mohon aktivasi Kode Aksesnya ya.`;
+      const targetWa = state.adminWa ? `https://wa.me/${encodeURIComponent(state.adminWa)}` : "https://wa.me/";
+      window.open(`${targetWa}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
     });
 
     $("btnSimulatePaid").addEventListener("click", async () => {
@@ -898,19 +1012,30 @@
         return;
       }
       list.innerHTML = "";
-      items.forEach((item) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "soft-card w-full text-left p-4 hover:bg-indigo-50/40 flex items-center justify-between gap-3 transition";
-        btn.innerHTML = `
-          <div class="min-w-0">
-            <p class="text-sm font-bold text-slate-900 truncate">${escapeHtml(item.topic)}</p>
+      items.forEach((item, idx) => {
+        const row = document.createElement("div");
+        row.className = "soft-card p-4 flex items-center justify-between gap-2.5";
+        row.innerHTML = `
+          <button type="button" class="hist-open min-w-0 flex-1 text-left">
+            <p class="text-sm font-bold text-slate-900 truncate">${item.pinned ? "&#9733; " : ""}${escapeHtml(item.topic)}</p>
             <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(item.timeLabel)} &middot; ${item.data?.source === "gemini-api" ? "Gemini AI" : item.data?.source === "custom-ai" ? "Custom AI" : "Template"}</p>
-          </div>
-          <span class="text-xs font-bold text-indigo-700 bg-indigo-50 px-3 py-1.5 rounded-xl shrink-0">Lihat</span>
+          </button>
+          <button type="button" class="hist-pin text-xs font-bold px-2.5 py-1.5 rounded-xl shrink-0 ${item.pinned ? "bg-amber-200 text-amber-950" : "bg-slate-100 text-slate-600"}">
+            ${item.pinned ? "Dipin" : "Pin"}
+          </button>
+          <button type="button" class="hist-view text-xs font-bold text-indigo-700 bg-indigo-50 px-3 py-1.5 rounded-xl shrink-0">Lihat</button>
         `;
-        btn.addEventListener("click", () => renderResult(item.data));
-        list.appendChild(btn);
+        row.querySelector(".hist-open").addEventListener("click", () => renderResult(item.data));
+        row.querySelector(".hist-view").addEventListener("click", () => renderResult(item.data));
+        row.querySelector(".hist-pin").addEventListener("click", () => {
+          const all = loadHistory();
+          if (!all[idx]) return;
+          all[idx].pinned = !all[idx].pinned;
+          all.sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)));
+          localStorage.setItem("hk_history", JSON.stringify(all));
+          renderHistory();
+        });
+        list.appendChild(row);
       });
       section.classList.remove("hidden");
     }
@@ -918,7 +1043,9 @@
     function saveToHistory(topic, data) {
       const items = loadHistory();
       const timeLabel = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
-      const next = [{ topic, timeLabel, data }, ...items].slice(0, 5);
+      const pinned = items.filter((i) => i.pinned);
+      const unpinned = items.filter((i) => !i.pinned);
+      const next = [...pinned, { topic, timeLabel, pinned: false, data }, ...unpinned].slice(0, 15);
       localStorage.setItem("hk_history", JSON.stringify(next));
       renderHistory();
     }
@@ -1020,6 +1147,11 @@
     if (new URLSearchParams(window.location.search).get("admin") === "1") {
       $("btnAiModal").classList.remove("hidden");
     }
+
+    fetch("/api/health")
+      .then((r) => r.json())
+      .then((h) => { if (h?.adminWa) state.adminWa = h.adminWa; })
+      .catch(() => {});
 
     renderHistory();
     refreshTokenBalance();

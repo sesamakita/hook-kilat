@@ -29,6 +29,12 @@ const NICHE_LABELS = {
   umum: "Konten Umum, Quote, & Tema Bebas",
 };
 
+const PLATFORM_LABELS = {
+  tiktok: "TikTok (cepat, hook kuat di 3 detik pertama, CTA keranjang kuning/komen)",
+  shopee: "Shopee Video (review jujur, to-the-point, CTA cek keranjang oranye)",
+  reels: "Instagram Reels (estetik, saveable/shareable, CTA save/bagikan/link bio)",
+};
+
 function readSavedConfig() {
   try {
     if (!fs.existsSync(CONFIG_PATH)) return {};
@@ -105,18 +111,23 @@ export function getPublicAiConfig() {
   };
 }
 
-function buildPrompt({ goal, niche, topic, tone }) {
+function buildPrompt({ goal, niche, platform, topic, audienceOrPromo, tone }) {
   const goalText = GOAL_LABELS[goal] || goal;
   const nicheText = NICHE_LABELS[niche] || niche;
+  const platformText = PLATFORM_LABELS[platform] || PLATFORM_LABELS.tiktok;
   const toneText = TONE_LABELS[tone] || tone;
   const isNonSelling = goal === "quote" || goal === "tema" || goal === "edukasi";
+  const extraLine = audienceOrPromo
+    ? `\n- Target Audiens / Promo Tambahan: ${audienceOrPromo}`
+    : "";
 
   return `Kamu adalah copywriter dan scriptwriter video pendek (TikTok, Instagram Reels, Shopee Video) spesialis pasar Indonesia.
 
 Buat paket konten siap rekam dan siap posting berdasarkan detail berikut:
+- Platform Target: ${platformText}
 - Tujuan Konten: ${goalText}
 - Niche: ${nicheText}
-- Topik / Tema / Produk: ${topic}
+- Topik / Tema / Produk: ${topic}${extraLine}
 - Gaya Bahasa: ${toneText}
 
 Aturan Wajib:
@@ -208,12 +219,14 @@ function parseProviderError(status, errText, label) {
   }
 }
 
-function buildLocalFallback({ goal, niche, topic, tone }) {
+function buildLocalFallback({ goal, niche, platform, topic, audienceOrPromo, tone }) {
   const cleanTopic = topic.trim();
+  const extraNote = audienceOrPromo ? ` (${audienceOrPromo.trim()})` : "";
   const isJualan = goal === "jualan" || goal === "hard-selling";
   const isQuote = goal === "quote";
   const isTema = goal === "tema";
   const isTegas = tone === "tegas";
+  const basketLabel = platform === "shopee" ? "keranjang oranye" : "keranjang kuning";
 
   const hooks = isQuote
     ? [
@@ -272,16 +285,18 @@ function buildLocalFallback({ goal, niche, topic, tone }) {
         ? `Sering kali kita terlalu keras sama diri sendiri saat melewati fase ${cleanTopic}, sampai lupa menghargai langkah kecil yang sudah ditempuh.`
         : `Kebanyakan orang langsung skip detail kecil di ${cleanTopic}, padahal justru bagian itu yang paling menentukan hasilnya.`,
     solutionOrProduct: isJualan
-      ? `Kelebihan ${cleanTopic} ini ada di kualitasnya yang konsisten, praktis dipakai harian, dan harganya masih ramah di kantong.`
+      ? `Kelebihan ${cleanTopic}${extraNote} ini ada di kualitasnya yang konsisten, praktis dipakai harian, dan harganya masih ramah di kantong.`
       : isQuote
         ? `Nggak harus langsung sempurna hari ini. Cukup ambil satu napas, fokus ke hal yang bisa kamu kendalikan soal ${cleanTopic}.`
-        : `Cukup ubah cara pandang kita terhadap ${cleanTopic} mulai dari hal paling sederhana yang bisa dilakukan hari ini.`,
+        : `Cukup ubah cara pandang kita terhadap ${cleanTopic}${extraNote} mulai dari hal paling sederhana yang bisa dilakukan hari ini.`,
     cta:
       niche === "affiliate" || isJualan
-        ? "Mumpung stok & promonya masih aman, langsung cek keranjang kuning atau klik link di bio sekarang."
+        ? `Mumpung stok & promonya masih aman, langsung cek ${basketLabel} atau klik link di bio sekarang.`
         : isQuote
           ? "Save video ini buat pengingat nanti, atau kirim ke teman yang lagi butuh dengar ini."
-          : "Save video ini biar nggak lupa, dan tulis pendapatmu di kolom komentar!",
+          : platform === "reels"
+            ? "Save Reels ini biar nggak lupa, dan bagikan ke teman yang perlu tahu!"
+            : "Save video ini biar nggak lupa, dan tulis pendapatmu di kolom komentar!",
   };
 
   const caption = isJualan
@@ -320,6 +335,7 @@ async function callGemini(cfg, prompt) {
       contents: [{ role: "user", parts: [{ text: prompt }] }],
       generationConfig: {
         temperature: 0.85,
+        maxOutputTokens: 1000,
         responseMimeType: "application/json",
       },
     }),
@@ -352,6 +368,7 @@ async function callOpenAiCompatible(cfg, prompt) {
     body: JSON.stringify({
       model: cfg.model || "gpt-4o-mini",
       temperature: 0.85,
+      max_tokens: 1000,
       messages: [
         { role: "system", content: "Kamu adalah AI copywriter Indonesia. Selalu balas dengan JSON valid saja." },
         { role: "user", content: prompt },
