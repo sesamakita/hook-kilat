@@ -335,7 +335,7 @@ async function callGemini(cfg, prompt) {
       contents: [{ role: "user", parts: [{ text: prompt }] }],
       generationConfig: {
         temperature: 0.85,
-        maxOutputTokens: 1000,
+        maxOutputTokens: 1600,
         responseMimeType: "application/json",
       },
     }),
@@ -368,7 +368,7 @@ async function callOpenAiCompatible(cfg, prompt) {
     body: JSON.stringify({
       model: cfg.model || "gpt-4o-mini",
       temperature: 0.85,
-      max_tokens: 1000,
+      max_tokens: 1600,
       messages: [
         { role: "system", content: "Kamu adalah AI copywriter Indonesia. Selalu balas dengan JSON valid saja." },
         { role: "user", content: prompt },
